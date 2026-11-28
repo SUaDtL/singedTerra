@@ -1,6 +1,5 @@
 """Earned v5 production-model comparisons. This does not qualify a real-duration game session."""
 import argparse
-import hashlib
 import itertools
 import json
 from pathlib import Path
@@ -13,6 +12,7 @@ HERE = Path(__file__).resolve().parent
 TOOLS = HERE.parent
 PROJECT = TOOLS.parent
 sys.path.insert(0, str(TOOLS))
+from last_stand_provenance import hash_bytes, measurement_tool_hashes, source_hashes
 from last_stand_source_closure import complete_sources
 from last_stand_test_runtime import CSC, MONO, compile_csharp
 
@@ -25,14 +25,14 @@ def sources():
 
 
 def hashes(paths):
-    return {p.relative_to(PROJECT).as_posix(): hashlib.sha256(p.read_bytes()).hexdigest() for p in paths}
+    return source_hashes(paths, PROJECT)
 
 
 def validate_report(report):
     if report["schema"] != 1 or report["policy"] != "buildcraft-earned-pairs-v1" or report["rulesVersion"] not in ("last-stand-waves-v3", "last-stand-waves-v4") or report["economyVersion"] != "buildcraft-economy-v5":
         raise ValueError("Unknown measurement identity")
     seed = report["seed"]
-    if hashlib.sha256(seed["profileJson"].encode()).hexdigest() != seed["profileSha256"]:
+    if hash_bytes([seed["profileJson"].encode("utf-8")])[0] != seed["profileSha256"]:
         raise ValueError("Earned seed bytes changed")
     profile = json.loads(seed["profileJson"])
     if report["rulesVersion"] == "last-stand-waves-v4" and profile.get("skills", {}).get("loadout") != []:
@@ -102,7 +102,7 @@ def validate_report(report):
 def measure(destination, quick=False):
     inputs = sources() + [Path(__file__), TOOLS / "last_stand_source_closure.py", TOOLS / "last_stand_test_runtime.py"]
     before = hashes(inputs)
-    tool_hashes = {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (CSC, MONO)}
+    tool_hashes = measurement_tool_hashes(CSC, MONO)
     head_before = subprocess.run(["git", "rev-parse", "HEAD"], cwd=PROJECT, capture_output=True, text=True, check=True).stdout.strip()
     destination.parent.mkdir(parents=True, exist_ok=True)
     progress = destination.with_suffix(".progress.log")
@@ -121,7 +121,7 @@ def measure(destination, quick=False):
             raise RuntimeError(progress.read_text())
         report = json.loads(raw.read_text(encoding="utf-8-sig"))
         validate_report(report)
-    if before != hashes(inputs) or tool_hashes != {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (CSC, MONO)}:
+    if before != hashes(inputs) or tool_hashes != measurement_tool_hashes(CSC, MONO):
         raise RuntimeError("Measurement inputs changed; report refused")
     report.update(sourceSha256=before, toolSha256=tool_hashes, executionSeconds=elapsed, compileArgv=list(build.argv),
                   gitHeadBefore=head_before, sourceIdentityNote="Explicit digests bind the dirty candidate; HEAD alone does not identify measured code.")

@@ -1,5 +1,6 @@
 """Deterministic build/source provenance through the ADR-0017 Node boundary only."""
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -19,6 +20,17 @@ def _unique_object(pairs):
     return result
 
 
+def _node_executable():
+    # Match the C# measurement runner. A relative PATH entry or the caller's cwd
+    # cannot select a different executable from the one recorded in the report.
+    name = "node.exe" if os.name == "nt" else "node"
+    for directory in os.get_exec_path():
+        path = Path(directory) / name
+        if path.is_absolute() and path.is_file():
+            return path.resolve()
+    raise FileNotFoundError("Node is required for measurement provenance")
+
+
 def hash_files(paths):
     """Hash an ordered file batch; reject missing, partial or substituted replies."""
     paths = [Path(path).resolve() for path in paths]
@@ -28,9 +40,10 @@ def hash_files(paths):
     for offset in range(0, len(paths), 256):
         batch = paths[offset:offset + 256]
         names = [str(path) for path in batch]
-        completed = subprocess.run(["node", str(NODE_HELPER), "--hash-files"],
+        environment = {"SystemRoot": os.environ["SystemRoot"]} if "SystemRoot" in os.environ else {}
+        completed = subprocess.run([str(_node_executable()), str(NODE_HELPER), "--hash-files"],
             input=json.dumps({"paths": names}), text=True, encoding="utf-8",
-            capture_output=True, timeout=30, check=True)
+            capture_output=True, timeout=30, check=True, env=environment)
         reply = json.loads(completed.stdout, object_pairs_hook=_unique_object)
         if not isinstance(reply, dict) or set(reply) != {"files"} or not isinstance(reply["files"], list) or len(reply["files"]) != len(batch):
             raise ValueError("Malformed provenance response")
@@ -64,6 +77,11 @@ def lf_sha256(raw):
 def source_hashes(paths, root):
     root = Path(root).resolve()
     return {path.relative_to(root).as_posix(): digest for path, digest in hash_files(paths).items()}
+
+
+def measurement_tool_hashes(*tools):
+    """Bind a measurement's executables plus the adapter and Node checksum implementation."""
+    return {str(path): digest for path, digest in hash_files([*tools, _node_executable(), *PROVENANCE_INPUTS]).items()}
 
 
 def source_bindings(paths, root):
