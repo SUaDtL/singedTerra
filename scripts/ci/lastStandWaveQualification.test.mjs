@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,mkdtempSync,mkdirSync,writeFileSync,rmSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {LAST_STAND_JOURNEY_INPUTS} from '../../e2e/helpers/lastStandJourney.mjs';
@@ -22,6 +23,65 @@ const source=readFileSync(new URL('../../e2e/helpers/lastStandJourney.mjs',impor
 const controlInputPaths=['e2e/helpers/lastStandControlReveal.mjs','e2e/helpers/lastStandTierJourney.mjs',
   'campaign-unity/Tools/contracts/last-stand-observation-v1.json',
   'campaign-unity/Tools/contracts/last-stand-observation-v2.json'];
+
+test('rollback matrix binds the selected Git player while preserving the complete current Unity export',t=>{
+  const root=resolve(import.meta.dirname,'../..'),temporary=mkdtempSync(join(tmpdir(),'last-stand-reference-'));
+  t.after(()=>rmSync(temporary,{recursive:true,force:true}));
+  const history=join(temporary,'history'),bare=join(temporary,'bare');
+  mkdirSync(join(history,'client/public/last-stand'),{recursive:true});
+  mkdirSync(join(history,'campaign-unity/Tools'),{recursive:true});
+  const git=(...args)=>execFileSync('git',['-c','core.autocrlf=false','-c','core.hooksPath='+join(temporary,'no-hooks'),
+    '-C',history,...args],{encoding:'utf8'}).trim();
+  git('init','--quiet','--template=');
+  const digest=bytes=>createHash('sha256').update(bytes).digest('hex');
+  const wrapper=Buffer.from('<html>Earlier player</html>\n');
+  const manifest=JSON.parse(readFileSync(join(root,'client/public/last-stand/asset-manifest.json'),'utf8'));
+  for(const [name,contents] of Object.entries({'Tools/make_web_entry.py':"raise RuntimeError('fixture must stay data')\n",
+    'Tools/web-index-template.html':'<canvas></canvas>\n'})){
+    writeFileSync(join(history,'campaign-unity',name),contents);
+    manifest.wrapperFiles[name]={mode:'lf-text',sha256:digest(contents)};
+  }
+  manifest.wrapperSha256=digest(wrapper);
+  const manifestBytes=Buffer.from(JSON.stringify(manifest)+'\n');
+  writeFileSync(join(history,'client/public/last-stand/asset-manifest.json'),manifestBytes);
+  writeFileSync(join(history,'client/public/last-stand/index.html'),wrapper);
+  git('add','--','campaign-unity/Tools','client/public/last-stand');
+  const commit=()=>{git('-c','user.name=Test','-c','user.email=test@example.invalid','-c','commit.gpgsign=false','commit','--quiet','-m','fixture');return git('rev-parse','HEAD');};
+  const source=commit();
+  git('clone','--quiet','--bare','--local',history,bare);
+  const environment={LAST_STAND_ROLLBACK_GIT_DIR:bare,CANDIDATE_SOURCE_SHA:source};
+  const current=currentWaveExpected(root,{}),rollback=currentWaveExpected(root,environment);
+  assert.equal(rollback.runtime.manifest_sha256,digest(manifestBytes));
+  assert.deepEqual(rollback.served['index.html'],{sha256:digest(wrapper),bytes:wrapper.length});
+  assert.notEqual(rollback.runtime.wrapper_sha256,current.runtime.wrapper_sha256);
+  const {'index.html':currentIndex,...currentRuntime}=current.served;
+  const {'index.html':earlierIndex,...earlierRuntime}=rollback.served;
+  assert.deepEqual(earlierRuntime,currentRuntime);
+  assert.deepEqual(rollback.waveSources,current.waveSources);
+  assert.throws(()=>journey.assertServedBytes({status:200,bytes:wrapper},currentIndex.sha256));
+  assert.throws(()=>journey.assertServedBytes({status:200,bytes:readFileSync(join(root,'client/public/last-stand/index.html'))},earlierIndex.sha256));
+  assert.throws(()=>currentWaveExpected(root,{...environment,CANDIDATE_SOURCE_SHA:'0'.repeat(40)}),/commit/);
+  assert.throws(()=>currentWaveExpected(root,{CANDIDATE_SOURCE_SHA:source}),/together/);
+  assert.throws(()=>currentWaveExpected(root,{LAST_STAND_ROLLBACK_GIT_DIR:bare}),/together/);
+  assert.throws(()=>currentWaveExpected(root,{...environment,LAST_STAND_ROLLBACK_GIT_DIR:join(history,'.git')}),/Bare rollback/);
+  const corruptions=[
+    [value=>{value.wrapperSha256='0'.repeat(64);},/wrapper bytes differ/],
+    [value=>{value.wrapperFiles['Tools/make_web_entry.py'].sha256='0'.repeat(64);},/wrapper source differs/],
+    [value=>{delete value.wrapperFiles['Tools/web-index-template.html'];},/source inventory differs/],
+    [value=>{value.source.receiptSha256='0'.repeat(64);},/export, runtime or source pins differ/],
+    [value=>{delete value.files[Object.keys(value.files)[0]];},/export, runtime or source pins differ/],
+  ];
+  for(const [mutate,expectedError] of corruptions){
+    const changed=structuredClone(manifest);
+    mutate(changed);
+    writeFileSync(join(history,'client/public/last-stand/asset-manifest.json'),JSON.stringify(changed)+'\n');
+    git('add','--','client/public/last-stand/asset-manifest.json');
+    const selected=commit();
+    git('--git-dir='+bare,'fetch','--quiet','--no-tags',history,selected);
+    git('--git-dir='+bare,'update-ref','HEAD',selected);
+    assert.throws(()=>currentWaveExpected(root,{...environment,CANDIDATE_SOURCE_SHA:selected}),expectedError);
+  }
+});
 
 test('current wave reader admits the complete packaged inventory and rejects missing, extra or changed served leaves',()=>{
   const expected={...expectedFixture(),...currentWaveExpected()},report=baseReport(expected);

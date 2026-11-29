@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
+import {releasePlayerReference} from './lastStandReleaseReference.mjs';
 import {resolve,dirname,basename} from 'node:path';
 import {LAST_STAND_JOURNEY_INPUTS,validateCheckpointResume,validateWaveTerminal,validateGameplayInput,validateKeyboardGameplayInput,validateModelObservation,
   validateAdmittedClock,validateExplicitPause,validateBackgroundInterval,waveIntervalEvents,validateBackgroundWaveTerminal,
@@ -27,14 +28,15 @@ export const WAVE_ENTRY_CHECKS=Object.freeze(['global fresh startup remains Skir
   'retired campaign has no start or resume entry','retired campaign bytes preserved through native Last Stand Return','native Return offers only Last Stand']);
 const digest=value=>createHash('sha256').update(value).digest('hex');
 const sha=value=>assert.match(value??'',/^[a-f0-9]{64}$/,'Exact SHA256 evidence required');
-export function currentWaveExpected(root=resolve(import.meta.dirname,'../..')) {
-  const manifestPath=resolve(root,'client/public/last-stand/asset-manifest.json'),manifest=JSON.parse(readFileSync(manifestPath,'utf8'));
-  const runtime={manifest_sha256:digest(readFileSync(manifestPath)),receipt_sha256:manifest.source.receiptSha256,
+export function currentWaveExpected(root=resolve(import.meta.dirname,'../..'),environment=process.env) {
+  const {manifest,manifestSha256,wrapperBytes}=releasePlayerReference(root,environment);
+  const runtime={manifest_sha256:manifestSha256,receipt_sha256:manifest.source.receiptSha256,
     source_lock_sha256:manifest.source.sourceLockSha256,source_inventory_sha256:manifest.source.sourceInventorySha256,
     wrapper_sha256:manifest.wrapperSha256,build:manifest.source.build};
   const served=Object.fromEntries(Object.entries({...manifest.files,'index.html':manifest.wrapperSha256}).map(([path,sha256])=>{
     assert.ok(/^[A-Za-z0-9_./-]+$/.test(path)&&path.split('/').every(p=>p&&p!=='.'&&p!=='..'),'Runtime path escaped');
-    const bytes=readFileSync(resolve(root,'client/public/last-stand',path));assert.equal(digest(bytes),sha256);return [path,{sha256,bytes:bytes.length}];}));
+    const bytes=path==='index.html'?wrapperBytes:readFileSync(resolve(root,'client/public/last-stand',path));
+    assert.equal(digest(bytes),sha256);return [path,{sha256,bytes:bytes.length}];}));
   const waveSources=Object.fromEntries(WAVE_ORACLE_SOURCES.map(name=>[name,digest(readFileSync(resolve(root,'campaign-unity/Unity/Assets/Scripts',name),'utf8').replace(/\r\n|\r/g,'\n'))]));
   return {runtime,served,waveSources};
 }

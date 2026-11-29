@@ -20,6 +20,8 @@ import {
   authorizeRollback,
   digestPublicConfig,
   digestPayload,
+  LAST_PRE_WEBMCP_SOURCE,
+  preWebMcpRollbackSha,
   selectRequiredCiRun,
   writeCandidateMetadata,
 } from './releaseCandidate.mjs';
@@ -30,6 +32,24 @@ const DIGEST_SCOPE = 'regular-files-v1:exclude=/release-candidate.json';
 const BASE_PATH = '/singedTerra/';
 const SUPABASE_URL = 'https://example.supabase.co';
 const SUPABASE_ANON_KEY = 'test-public-anon-key';
+
+test('only the proven ancestor of the final pre-WebMCP release gets its historical browser contract', async () => {
+  const cutoff = LAST_PRE_WEBMCP_SOURCE;
+  assert.equal(await preWebMcpRollbackSha(cutoff, () => assert.fail('Exact cutoff needs no comparison')), cutoff);
+  const compare = (status, mergeBase, ahead, behind) => async (base, head) => {
+    assert.equal(base, cutoff);
+    assert.equal(head, SHA_A);
+    return { status, base_commit: { sha: base }, merge_base_commit: { sha: mergeBase }, ahead_by: ahead, behind_by: behind };
+  };
+  assert.equal(await preWebMcpRollbackSha(SHA_A, compare('behind', SHA_A, 0, 2)), SHA_A);
+  assert.equal(await preWebMcpRollbackSha(SHA_A, compare('ahead', cutoff, 1, 0)), '');
+  assert.equal(await preWebMcpRollbackSha(SHA_A, compare('diverged', SHA_B, 1, 1)), '');
+  await assert.rejects(preWebMcpRollbackSha('main', () => assert.fail()), /Invalid rollback source/);
+  await assert.rejects(preWebMcpRollbackSha(SHA_A, async () => ({ base_commit: { sha: SHA_B } })), /comparison base/);
+  await assert.rejects(preWebMcpRollbackSha(SHA_A, compare('behind', SHA_B, 0, 1)), /Inconsistent/);
+  await assert.rejects(preWebMcpRollbackSha(SHA_A, compare('behind', SHA_A, 1, 1)), /Inconsistent/);
+  await assert.rejects(preWebMcpRollbackSha(SHA_A, compare('behind', SHA_A, 0, '2')), /counts/);
+});
 
 function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'singedterra-candidate-'));
@@ -225,6 +245,36 @@ test('gate accepts only a refetched, current, exact completed CI workflow_run ev
     assert.match(invocation.output, /required_ci_run_attempt=1/);
   } finally {
     invocation.cleanup();
+  }
+});
+
+test('a rollback gate binds its browser scope to the approved prior artifact and GitHub ancestry', () => {
+  const api = 'https://api.github.com/repos/owner/repo';
+  const requested = {
+    GITHUB_EVENT_NAME: 'workflow_dispatch', EXPECTED_CURRENT_MAIN_SHA: SHA_B,
+    ROLLBACK_SOURCE_SHA: SHA_A, ROLLBACK_RUN_ID: '303', ROLLBACK_CONFIRMATION: 'ROLLBACK',
+  };
+  const run = workflowRunFixture({ id: 303, path: '.github/workflows/deploy-pages.yml', event: 'workflow_run' });
+  const artifact = { id: 404, name: 'github-pages-303', expired: false };
+  const comparison = `${api}/compare/${LAST_PRE_WEBMCP_SOURCE}...${SHA_A}?per_page=1&page=2`;
+  for (const [status, mergeBase, ahead, behind, expected] of [
+    ['behind', SHA_A, 0, 1, SHA_A], ['ahead', LAST_PRE_WEBMCP_SOURCE, 1, 0, ''],
+  ]) {
+    const result = runWorkflowRunGate({}, [
+      [api + '/git/ref/heads/main', { body: { object: { sha: SHA_B } } }],
+      [api + '/actions/runs/303', { body: run }],
+      [api + '/actions/runs/303/artifacts?per_page=100', { body: { artifacts: [artifact] } }],
+      [comparison, { body: { base_commit: { sha: LAST_PRE_WEBMCP_SOURCE }, merge_base_commit: { sha: mergeBase },
+        status, ahead_by: ahead, behind_by: behind } }],
+    ], requested);
+    try {
+      assert.equal(result.result.status, 0, result.result.stderr);
+      assert.equal(result.requests.at(-1), comparison);
+      assert.ok(result.output.split('\n').includes('pre_webmcp_rollback_sha=' + expected));
+      assert.ok(result.output.split('\n').includes('rollback_artifact_id=404'));
+    } finally {
+      result.cleanup();
+    }
   }
 });
 

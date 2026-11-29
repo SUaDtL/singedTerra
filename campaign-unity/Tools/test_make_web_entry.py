@@ -69,6 +69,122 @@ class WebEntryTests(unittest.TestCase):
         self.assertNotIn('window.confirm', html)
         self.assertNotIn('localStorage', html)
 
+    def test_webmcp_controls_follow_wrapper_readiness_and_unity_ownership(self):
+        script = r'''
+const assert = require('node:assert/strict');
+const {JSDOM} = require('jsdom');
+const html = require('node:fs').readFileSync(0, 'utf8');
+const tick = () => new Promise(resolve => setImmediate(resolve));
+async function run(mode) {
+  const dom = new JSDOM(html, {runScripts: 'outside-only', url: 'https://example.test/last-stand/'});
+  try {
+    const {window} = dom, {document} = window, tools = new Map(), messages = [];
+    window.console.info = window.console.error = () => {};
+    const frames = [];
+    window.requestAnimationFrame = callback => frames.push(callback);
+    let finish, fail, banner;
+    window.createUnityInstance = (canvas, config) => new Promise((resolve, reject) => {
+      finish = resolve; fail = reject; banner = config.showBanner;
+    });
+    if (mode !== 'unsupported') Object.defineProperty(document, 'modelContext', {value: {
+      registerTool(tool, {signal}) {
+        if (mode === 'refused') throw new Error('Registry unavailable');
+        if (mode === 'partial' && tool.name === 'singedterra_campaign_action')
+          return Promise.reject(new Error('Second registration refused'));
+        tools.set(tool.name, tool);
+        signal.addEventListener('abort', () => tools.delete(tool.name), {once:true});
+        return Promise.resolve();
+      },
+    }});
+    window.eval(document.querySelector('script:not([src])').textContent);
+    await tick();
+    if (['unsupported','refused','partial'].includes(mode)) {
+      finish({Module:{lastStandBrowserInitialized:true},SendMessage: (...args) => messages.push(args)});
+      await tick();
+      assert.equal(document.activeElement.id, 'unity-canvas');
+      assert.equal(tools.size, 0);
+      return;
+    }
+    assert.deepEqual([...tools.keys()].sort(), ['singedterra_campaign_action', 'singedterra_campaign_state']);
+    const state = tools.get('singedterra_campaign_state'), act = tools.get('singedterra_campaign_action');
+    const snapshot = async () => JSON.parse(JSON.stringify(await state.execute({})));
+    const call = action => act.execute({action});
+    assert.equal(state.annotations.debugging, true);
+    assert.equal(state.annotations.readOnlyHint, true);
+    assert.equal(act.annotations.debugging, true);
+    assert.equal(state.inputSchema.additionalProperties, false);
+    assert.equal(act.inputSchema.additionalProperties, false);
+    assert.deepEqual(Array.from(act.inputSchema.required), ['action']);
+    assert.deepEqual(Array.from(act.inputSchema.properties.action.enum).sort(), ['next','previous','return']);
+    assert.deepEqual(await snapshot(), {surface:'last-stand', phase:'loading', focus:'none', availableActions:['return']});
+    for (const input of [null, [], {secret:'x'}]) await assert.rejects(async () => state.execute(input));
+    for (const input of [null, [], {}, {action:'other'}, {action:'next'}, {action:'return', extra:1}])
+      await assert.rejects(async () => act.execute(input));
+    const interceptedReturns = [];
+    document.querySelector('#last-stand-return').addEventListener('click', event => {
+      interceptedReturns.push(event.defaultPrevented);
+      if (!event.defaultPrevented) event.preventDefault();
+    });
+    await call('return');
+    assert.deepEqual(interceptedReturns, [false]);
+    assert.deepEqual(messages, []);
+    if (mode === 'error' || mode === 'fatal-banner') {
+      if (mode === 'fatal-banner') {
+        banner('private failure detail', 'error');
+        finish({SendMessage: (...args) => messages.push(args)});
+      } else fail(new Error('private failure detail'));
+      await tick();
+      assert.deepEqual(await snapshot(), {surface:'last-stand',phase:'error',focus:'none',availableActions:['return']});
+      await assert.rejects(async () => call('previous'));
+      await call('return');
+      assert.deepEqual(interceptedReturns, [false,false]);
+      assert.deepEqual(messages, []);
+    } else {
+      const module = {};
+      finish({Module:module,SendMessage: (...args) => messages.push(args)});
+      await tick();
+      assert.equal((await snapshot()).phase, 'loading', 'The loader promise precedes the actual Unity scene.');
+      assert.deepEqual((await snapshot()).availableActions,['return']);
+      await assert.rejects(async () => call('next'));
+      const canvas = document.querySelector('#unity-canvas');
+      canvas.focus();
+      const tab = new window.KeyboardEvent('keydown',{key:'Tab',bubbles:true,cancelable:true});
+      canvas.dispatchEvent(tab);
+      assert.equal(tab.defaultPrevented,false);
+      await call('return');
+      assert.deepEqual(interceptedReturns,[false,false]);
+      assert.deepEqual(messages,[], 'No keyboard or Return message reaches an uninitialized scene.');
+      module.lastStandBrowserInitialized = true;
+      frames.shift()();
+      assert.deepEqual(messages,[['LastStandLoopHud','NavigateKeyboard','enter-first']]);
+      assert.deepEqual((await snapshot()).availableActions.sort(), ['next','previous','return']);
+      assert.equal((await snapshot()).phase, 'ready');
+      assert.equal((await snapshot()).focus, 'canvas');
+      messages.length = 0;
+      await call('next'); await call('previous'); await call('return');
+      assert.deepEqual(messages, [
+        ['LastStandLoopHud','NavigateKeyboard','next'], ['LastStandLoopHud','NavigateKeyboard','previous'],
+        ['LastStandBrowserBridge','RequestReturn',''],
+      ]);
+      assert.deepEqual(interceptedReturns, [false,false,true]);
+      for (const [action,entry] of [['previous','enter-last'],['next','enter-first']]) {
+        window.dispatchEvent(new window.Event('st-last-stand-keyboard-exit'));
+        assert.equal((await snapshot()).focus, 'return');
+        messages.length = 0;
+        assert.equal((await call(action)).focus, 'canvas');
+        assert.equal(document.activeElement.id, 'unity-canvas');
+        assert.deepEqual(messages,[['LastStandLoopHud','NavigateKeyboard',entry]]);
+      }
+    }
+  } finally {dom.window.close();}
+}
+(async () => {for (const mode of ['ready','error','fatal-banner','unsupported','refused','partial']) await run(mode);})()
+  .catch(error => {console.error(error); process.exitCode = 1;});
+'''
+        result = subprocess.run(['node', '-e', script], input=self.render('last-stand'),
+                                cwd=TOOLS.parents[1], capture_output=True, encoding='utf-8', timeout=30)
+        self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
+
     def test_pointer_refocus_preserves_selection_then_keyboard_entry_resumes(self):
         """Generated wrapper bridge messages exercise the run11 focus sequence.
 
@@ -90,7 +206,7 @@ const {JSDOM} = require('jsdom');
     const nativeFocus = canvas.focus.bind(canvas);
     canvas.focus = options => {focusOptions.push(options);nativeFocus(options);};
     window.console.info = () => {};
-    window.createUnityInstance = () => Promise.resolve({SendMessage: (...args) => messages.push(args)});
+    window.createUnityInstance = () => Promise.resolve({Module:{lastStandBrowserInitialized:true},SendMessage: (...args) => messages.push(args)});
     window.eval(document.querySelector('script:not([src])').textContent);
     await new Promise(resolve => setImmediate(resolve));
     const commands = () => messages.filter(args => args[1] === 'NavigateKeyboard').map(args => args[2]);
@@ -166,7 +282,7 @@ const payload = JSON.parse(process.argv[1]);
               window.registerKeyEventCallback(target, 0, capture, 1, 2, type, 0);
             }
             document.addEventListener('pointerdown', () => pointerCalls++);
-            return Promise.resolve({});
+            return Promise.resolve({Module:{lastStandBrowserInitialized:true}});
           };
           window.eval(document.querySelector('script:not([src])').textContent);
           await new Promise(resolve => setImmediate(resolve));

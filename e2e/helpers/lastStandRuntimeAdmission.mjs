@@ -3,6 +3,7 @@ import { ROOT, fileHash, admitEvidenceParent, hash } from './lastStandJourneyHos
 import { readFileSync, existsSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import { ownedProcessIdentity } from './lastStandProcessOwnership.mjs';
+import { releasePlayerReference } from '../../scripts/ci/lastStandReleaseReference.mjs';
 
 
 export function classifyConsole(messages) {
@@ -37,6 +38,11 @@ export function packagedRuntimeSnapshot() {
   }
   const uiBinding='campaign-unity/docs/last-stand-ui/ui-native-binding.json';
   if(existsSync(join(ROOT,uiBinding)))files[uiBinding]=fileHash(join(ROOT,uiBinding));
+  const selected=releasePlayerReference(ROOT);
+  if(selected.sourceSha) {
+    files[selected.sourceSha+':client/public/last-stand/asset-manifest.json']=selected.manifestSha256;
+    files[selected.sourceSha+':client/public/last-stand/index.html']=selected.manifest.wrapperSha256;
+  }
   return files;
 }
 

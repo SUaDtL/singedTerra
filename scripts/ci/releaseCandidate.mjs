@@ -19,6 +19,8 @@ const MAX_API_BYTES = 2 * 1024 * 1024;
 const CI_WORKFLOW_PATH = '.github/workflows/ci.yml';
 const CI_WORKFLOW_NAME = 'CI';
 const PAGES_WORKFLOW_PATH = '.github/workflows/deploy-pages.yml';
+// The last deployed main before the browser tools shipped. Only its ancestors qualify for legacy checks.
+export const LAST_PRE_WEBMCP_SOURCE = 'cb7754acb3150141561fbf8b0a1622b75b149dbc';
 export const DIGEST_SCOPE = 'regular-files-v1:exclude=/release-candidate.json';
 const EXCLUDED_ROOT_FILES = new Set(['release-candidate.json']);
 
@@ -419,6 +421,24 @@ async function githubJson(path, token) {
   }
 }
 
+export async function preWebMcpRollbackSha(sourceSha, compare) {
+  assertSha(sourceSha, 'rollback source');
+  if (sourceSha === LAST_PRE_WEBMCP_SOURCE) return sourceSha;
+  const result = await compare(LAST_PRE_WEBMCP_SOURCE, sourceSha);
+  if (result?.base_commit?.sha !== LAST_PRE_WEBMCP_SOURCE) fail('Rollback comparison base changed.');
+  if (![result.ahead_by, result.behind_by].every(value => Number.isSafeInteger(value) && value >= 0)) {
+    fail('Invalid rollback comparison counts.');
+  }
+  const mergeBase = result.merge_base_commit?.sha;
+  assertSha(mergeBase, 'rollback merge base');
+  if (result.status === 'behind' && mergeBase === sourceSha && result.ahead_by === 0 && result.behind_by > 0) {
+    return sourceSha;
+  }
+  if (result.status === 'ahead' && mergeBase === LAST_PRE_WEBMCP_SOURCE && result.ahead_by > 0 && result.behind_by === 0) return '';
+  if (result.status === 'diverged' && result.ahead_by > 0 && result.behind_by > 0) return '';
+  fail('Inconsistent rollback source comparison.');
+}
+
 async function currentMainSha(repo, token) {
   const ref = await githubJson(`/repos/${repo}/git/ref/heads/main`, token);
   assertSha(ref?.object?.sha, 'current main');
@@ -516,6 +536,9 @@ async function gate() {
     runId,
     repository: repo,
   });
+  const preWebMcpSha = await preWebMcpRollbackSha(sourceSha, (base, head) =>
+    // The second page retains ancestry metadata and omits the potentially large changed-files list.
+    githubJson(`/repos/${repo}/compare/${base}...${head}?per_page=1&page=2`, token));
   writeOutputs({
     source_sha: sourceSha,
     candidate_run_id: runId,
@@ -523,6 +546,7 @@ async function gate() {
     required_ci_run_attempt: '',
     expected_main_sha: expectedMainSha,
     rollback_artifact_id: artifact.id,
+    pre_webmcp_rollback_sha: preWebMcpSha,
   });
 }
 

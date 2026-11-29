@@ -85,6 +85,17 @@ imported-scene checks, rendered browser journeys, native builds and device accep
 are separate layers. Use the current CI commands and the plan's named checks for the
 changed surface; historical test commands below apply only to their named artifacts.
 
+After editing the Last Stand web wrapper, run this command from the repository
+root to refresh its packaged copy.
+
+```sh
+python -B campaign-unity/Tools/package_last_stand_web.py --refresh-packaged-wrapper
+```
+
+The command verifies the retained Unity files, export receipt, source lock and
+new wrapper before publishing `client/public/last-stand/index.html` and its
+updated asset manifest.
+
 Reuse the single requested preview. Automated browser tools own and close their
 temporary processes; do not leave additional preview ports running or stop an
 unrelated listener. Preserve the user's saved game during checks.

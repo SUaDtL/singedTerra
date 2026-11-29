@@ -9,11 +9,11 @@
     "sourceInventorySha256": "2c275c86c477b9f6749204ea54e57641f2ea75508b570575196ee5bafb1ab91e",
     "originalIndexSha256": "36f1f1563d91236a955c08db5f14ccb320376593a440195314262af6b6cc907a"
   },
-  "wrapperSha256": "38d94230851f7348218fbe07391cd42f262533a72145c5c1f6875e37731fdf0b",
+  "wrapperSha256": "25643e88e14b8a3e570442989e8763dc937375641522507a5b98c2440862d856",
   "wrapperFiles": {
     "Tools/make_web_entry.py": {
       "mode": "lf-text",
-      "sha256": "5a67663cbfa6d12a895ead16199dab14c3f2c5694bd3e8f71c93aa23d221b3ad"
+      "sha256": "60356ee472a4b9d8b72a8cedf05ca894dd2364cc1877ac688ff7f2a7e4b38957"
     },
     "Tools/web-index-template.html": {
       "mode": "lf-text",

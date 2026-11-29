@@ -6,6 +6,7 @@ import { randomUUID } from 'node:crypto';
 import { gunzipSync } from 'node:zlib';
 import { WAVE_ORACLE_SOURCES } from './lastStandWaveOracle.mjs';
 import { spawnSync } from 'node:child_process';
+import { releasePlayerReference } from '../../scripts/ci/lastStandReleaseReference.mjs';
 
 // Explicit host adapters keep tests on the same implementation used by journeys.
 const defaultHost={join,ROOT,readFileSync,fileHash,admitEvidenceParent,randomUUID,mkdirSync,writeFileSync,hash,gunzipSync,WAVE_ORACLE_SOURCES,existsSync,spawnSync,process,Date,Buffer};
@@ -130,11 +131,10 @@ function implementation_admitEncounterOracleOutput(raw,bundle=ENCOUNTER_ORACLE_P
 const ENCOUNTER_COMPILATION_SOURCES=WAVE_ORACLE_SOURCES;
 
 function implementation_encounterCompilationSourceBinding() {
-  const manifestPath=join(ROOT,'client/public/last-stand/asset-manifest.json');
-  const manifest=JSON.parse(readFileSync(manifestPath,'utf8'));
+  const {manifest,manifestSha256}=releasePlayerReference(ROOT);
   return {source_lf_sha256:Object.fromEntries(ENCOUNTER_COMPILATION_SOURCES.map(name=>[name,
     hash(readFileSync(join(ROOT,'campaign-unity/Unity/Assets/Scripts',name),'utf8').replace(/\r\n/g,'\n'))])),
-    export_binding:{manifest_sha256:fileHash(manifestPath),receipt_sha256:manifest.source.receiptSha256,
+    export_binding:{manifest_sha256:manifestSha256,receipt_sha256:manifest.source.receiptSha256,
       source_lock_sha256:manifest.source.sourceLockSha256,source_inventory_sha256:manifest.source.sourceInventorySha256,
       wrapper_sha256:manifest.wrapperSha256,build:manifest.source.build}};
 }

@@ -60,6 +60,7 @@ jobs:
       required_ci_run_attempt: ${{ steps.release.outputs.required_ci_run_attempt }}
       expected_main_sha: ${{ steps.release.outputs.expected_main_sha }}
       rollback_artifact_id: ${{ steps.release.outputs.rollback_artifact_id }}
+      pre_webmcp_rollback_sha: ${{ steps.release.outputs.pre_webmcp_rollback_sha }}
       browser_matrix: ${{ steps.browser-matrix.outputs.browser_matrix }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -224,6 +225,12 @@ jobs:
           CANDIDATE_BASE_PATH: ${{ needs.build.outputs.base_path }}
           PUBLIC_CONFIG_SHA256: ${{ needs.build.outputs.public_config_sha256 }}
           CANDIDATE_METADATA_SHA256: ${{ needs.build.outputs.candidate_metadata_sha256 }}
+      - name: Materialize authenticated rollback player sources
+        run: node scripts/ci/prepareRollbackSource.mjs
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          CANDIDATE_SOURCE_SHA: ${{ needs.gate.outputs.source_sha }}
+          PRE_WEBMCP_ROLLBACK_SHA: ${{ needs.gate.outputs.pre_webmcp_rollback_sha }}
       - name: Resolve Playwright version
         id: pw
         run: echo "version=$(node -p "require('@playwright/test/package.json').version")" >> "$GITHUB_OUTPUT"
@@ -280,6 +287,9 @@ jobs:
             campaigns) node node_modules/@playwright/test/cli.js test e2e/last-stand-playable-loop.spec.ts --config=playwright.config.ts --project=desktop-fine --workers=1 --retries=0 --grep "Last Stand Campaigns journey" ;;
             *) echo "Unknown browser lane" >&2; exit 1 ;;
           esac
+          if [ "$BROWSER_SUITE" = tier ]; then
+            node node_modules/@playwright/test/cli.js test e2e/webmcp.spec.ts --config=playwright.config.ts --project=desktop-fine --workers=1 --retries=0 --output=test-results/webmcp --grep "@last-stand"
+          fi
         env:
           VITE_BASE: ${{ needs.build.outputs.base_path }}
           E2E_LIVE_URL: http://127.0.0.1:4173/${{ github.event.repository.name }}/
@@ -330,6 +340,12 @@ jobs:
         with:
           pattern: candidate-browser-last-stand-[0-9]*-${{ github.run_attempt }}
           path: ${{ runner.temp }}/last-stand-candidate-matrix
+      - name: Materialize authenticated rollback player sources
+        run: node scripts/ci/prepareRollbackSource.mjs
+        env:
+          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}
+          CANDIDATE_SOURCE_SHA: ${{ needs.gate.outputs.source_sha }}
+          PRE_WEBMCP_ROLLBACK_SHA: ${{ needs.gate.outputs.pre_webmcp_rollback_sha }}
       - name: Verify complete source-bound candidate matrix
         run: node scripts/ci/lastStandMatrixResult.mjs "$MATRIX_ROOT"
         env:

@@ -4,11 +4,15 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import stat
+import subprocess
 import sys
+import tempfile
 import uuid
 
 sys.dont_write_bytecode = True
-from build_web import source_binding, toolchain_binding, inventory_digest
+from build_web import source_binding, toolchain_binding, inventory_digest, portable_entry
 from make_web_entry import render_web_entry
 
 
@@ -32,6 +36,102 @@ def artifacts(root):
             stop('Non-regular export/staged input')
         result[path.relative_to(root).as_posix()] = digest(path)
     return dict(sorted(result.items()))
+
+
+def packaged_entry(build, repo):
+    wrapper = render_web_entry(build, 'last-stand', repo / 'campaign-unity')
+    return with_packaged_favicon(wrapper)
+
+def with_packaged_favicon(wrapper):
+    return wrapper.replace('</head>', '<link rel="icon" href="TemplateData/favicon.ico">\n</head>')
+
+
+def checked_directories(repo, *parts):
+    path = repo
+    identities = []
+    for part in ('', *parts):
+        path /= part
+        info = path.lstat()
+        if (not stat.S_ISDIR(info.st_mode) or path.is_junction()
+                or getattr(info, 'st_file_attributes', 0) & stat.FILE_ATTRIBUTE_REPARSE_POINT):
+            stop('Expected a plain project directory: ' + str(path))
+        identities.append((info.st_dev, info.st_ino))
+    if path.resolve(strict=True) != path or not path.is_relative_to(repo):
+        stop('Package directory leaves the project: ' + str(path))
+    return path, identities
+
+
+def read_wrapper_inputs(repo):
+    tools, _ = checked_directories(repo, 'campaign-unity', 'Tools')
+    inputs = {}
+    for name in ('make_web_entry.py', 'web-index-template.html'):
+        path = tools / name
+        if not stat.S_ISREG(path.lstat().st_mode) or path.is_symlink() or path.is_junction():
+            stop('Expected a regular wrapper input: ' + str(path))
+        inputs[name] = path.read_bytes()
+    return inputs
+
+def refresh_packaged_wrapper(repo):
+    """Admit retained runtime and current source through the full portable verifier."""
+    repo = repo.resolve(strict=True)
+    components = ('client', 'public', 'last-stand')
+    destination, identities = checked_directories(repo, *components)
+    before = artifacts(destination)
+    manifest_path = destination / 'asset-manifest.json'
+    original_manifest = manifest_path.read_bytes()
+    manifest = json.loads(original_manifest)
+    runtime = {name: value for name, value in before.items() if name not in ('index.html', 'asset-manifest.json')}
+    if runtime != manifest.get('files'):
+        stop('Packaged runtime differs; no refresh performed')
+    inputs = read_wrapper_inputs(repo)
+    if inputs['make_web_entry.py'] != Path(__file__).with_name('make_web_entry.py').read_bytes():
+        stop('Wrapper generator differs from this packager checkout')
+
+    def check_destination():
+        if checked_directories(repo, *components)[1] != identities:
+            stop('Package directory identity changed; no refresh performed')
+
+    # A sibling on the checkout's volume permits atomic replacements; the
+    # candidate stays outside client/public while the existing verifier runs.
+    with tempfile.TemporaryDirectory(prefix='.last-stand-wrapper-', dir=repo) as temporary:
+        campaign = Path(temporary) / 'campaign-unity'
+        tools = campaign / 'Tools'
+        tools.mkdir(parents=True)
+        (campaign / 'Evidence').mkdir()
+        for name, data in inputs.items():
+            (tools / name).write_bytes(data)
+        candidate = campaign / 'Builds' / 'last-stand'
+        check_destination()
+        shutil.copytree(destination, candidate)
+        # Use the snapshot's real export entry point in a fresh interpreter.
+        # Its output and both wrapper pins are derived from the same bytes.
+        subprocess.run([sys.executable, '-I', '-B', str(tools / 'make_web_entry.py'),
+                        str(candidate), '--scene', 'last-stand'], cwd=campaign, check=True)
+        if any((tools / name).read_bytes() != data for name, data in inputs.items()):
+            stop('Wrapper inputs changed during rendering; no refresh performed')
+        wrapper = with_packaged_favicon((candidate / 'index.html').read_text(encoding='utf-8')).encode('utf-8')
+        wrapper_hash = hashlib.sha256(wrapper).hexdigest()
+        if before.get('index.html') not in (manifest.get('wrapperSha256'), wrapper_hash):
+            stop('Existing wrapper differs; no refresh performed')
+        manifest['wrapperFiles'] = {'Tools/' + name: portable_entry(tools / name) for name in inputs}
+        manifest['wrapperSha256'] = wrapper_hash
+        manifest_bytes = (json.dumps(manifest, indent=2) + '\n').encode('utf-8')
+        (candidate / 'index.html').write_bytes(wrapper)
+        (candidate / 'asset-manifest.json').write_bytes(manifest_bytes)
+        subprocess.run(['node', str(repo / 'scripts/assets/verify-last-stand.mjs'), str(candidate)],
+                       cwd=repo, check=True)
+        check_destination()
+        if artifacts(destination) != before or read_wrapper_inputs(repo) != inputs:
+            stop('Packaged files changed during verification; no refresh performed')
+        if wrapper_hash != before['index.html']:
+            check_destination()
+            (candidate / 'index.html').replace(destination / 'index.html')
+        # Publish the manifest last. A retry admits an already-published wrapper
+        # only when its bytes match the freshly rendered, verified candidate.
+        if original_manifest != manifest_bytes:
+            check_destination()
+            (candidate / 'asset-manifest.json').replace(manifest_path)
+    print('Verified packaged wrapper with the retained Unity runtime: ' + wrapper_hash)
 
 
 def validate_export(record, repo, allow_wrapper_refresh=False):
@@ -74,8 +174,7 @@ def refresh_wrapper(receipt, record, repo, binding):
     if (manifest['files'] != runtime or {name:value for name,value in staged.items() if name not in ('index.html','asset-manifest.json')} != runtime
             or staged.get('index.html') != manifest.get('wrapperSha256')):
         stop('Staged runtime or existing wrapper differs; no refresh performed')
-    wrapper = render_web_entry(Path(record['build']), 'last-stand', repo / 'campaign-unity')
-    wrapper = wrapper.replace('</head>', '<link rel="icon" href="TemplateData/favicon.ico">\n</head>')
+    wrapper = packaged_entry(Path(record['build']), repo)
     wrapper_hash = hashlib.sha256(wrapper.encode('utf-8')).hexdigest()
     current = source_binding(repo / 'campaign-unity')
     plan = {'schema':'singedterra-last-stand-wrapper-refresh/v1', 'rawReceiptSha256':digest(receipt),
@@ -95,12 +194,21 @@ def refresh_wrapper(receipt, record, repo, binding):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('receipt', type=Path)
+    parser.add_argument('receipt', nargs='?', type=Path)
     parser.add_argument('--refresh-wrapper', action='store_true', help='Refresh only authored wrapper with append-only evidence')
+    parser.add_argument('--refresh-packaged-wrapper', action='store_true',
+                        help='Refresh only the authored wrapper against the retained package and its verified export pins')
     parser.add_argument('--freeze-only', action='store_true', help='Record exact staged names/hashes before copying')
     parser.add_argument('--stage-plan', type=Path, help='Consume the unchanged frozen destination plan')
     args = parser.parse_args()
     repo = Path(__file__).resolve().parents[2]
+    if args.refresh_packaged_wrapper:
+        if args.receipt or args.refresh_wrapper or args.freeze_only or args.stage_plan:
+            parser.error('--refresh-packaged-wrapper takes no original-export arguments')
+        refresh_packaged_wrapper(repo)
+        return
+    if args.receipt is None:
+        parser.error('an export receipt is required')
     receipt = args.receipt.resolve()
     if not receipt.is_relative_to(repo / 'campaign-unity/Evidence') or receipt.is_symlink():
         stop('Expected a task-owned Web build receipt')
@@ -121,8 +229,7 @@ def main():
     if not runtime or any(not re.fullmatch(r'(?:Build|TemplateData)/[A-Za-z0-9_.-]+', name) for name in runtime):
         stop('Receipt enumerates unexpected runtime paths')
     destination = repo / 'client/public/last-stand'
-    wrapper = render_web_entry(source, 'last-stand', repo / 'campaign-unity')
-    wrapper = wrapper.replace('</head>', '<link rel="icon" href="TemplateData/favicon.ico">\n</head>')
+    wrapper = packaged_entry(source, repo)
     wrapper_hash = hashlib.sha256(wrapper.encode('utf-8')).hexdigest()
     plan = {'schema': 'singedterra-last-stand-stage/v2', 'receiptSha256': digest(receipt),
             'destination': 'client/public/last-stand', 'files': runtime,

@@ -171,7 +171,7 @@ const html = JSON.parse(process.argv[1]);
           window.calls=[];window.nativeKeys=[];
           window.createUnityInstance=()=>{
             ['keydown','keyup','keypress'].forEach(type=>window.addEventListener(type,event=>{window.nativeKeys.push([type,event.key]);event.preventDefault()},true));
-            return Promise.resolve({SendMessage:(...args)=>window.calls.push(args)});
+            return Promise.resolve({Module:{lastStandBrowserInitialized:true},SendMessage:(...args)=>window.calls.push(args)});
           };`});
         return route.fulfill({contentType:'text/html',body:html});
       });

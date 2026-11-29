@@ -288,7 +288,8 @@ test('section ownership and six guarded call sites preserve Windows and disjoint
   assert.match(first[3],/^await\s+gameClick\('Deploy','deploy'\)/);
   assert.match(first[4],/^report\.effects_only_audio\s*=\s*await\s+configureEffectsOnlyJourneyAudio\(/);
   assert.match(first[5],/^if\(!section.lifecycle\)\{\s*await\s+goto\(''\)/);
-  assert.match(first[5],/for\(const extension of \['\.loader\.js','\.wasm'\]\)\{\s*scope=[^\n]+;\s*const manifest=JSON\.parse\(readFileSync\(/);
+  assert.match(source.slice(0,commonStart),/const \{manifest,manifestSha256\}=releasePlayerReference\(ROOT\)/);
+  assert.match(first[5],/for\(const extension of \['\.loader\.js','\.wasm'\]\)\{\s*scope=[^\n]+;\s*const leaf=Object\.keys\(manifest\.files\)\.find\(path=>path\.endsWith\(extension\)\)/);
   for(const [host,profile,name,expected]of [
     ['win32','windows-player',undefined,[0,1,2,3,4,5]],
     ['linux','linux-functional',undefined,[0,1,2,3,4,5]],

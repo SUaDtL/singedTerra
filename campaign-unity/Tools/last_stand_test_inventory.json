@@ -1715,7 +1715,8 @@
         "WebEntryTests.test_last_stand_return_discloses_paused_wave_checkpoint_resume",
         "WebEntryTests.test_last_stand_return_stays_visible_above_loading_and_error",
         "WebEntryTests.test_other_scene_has_no_last_stand_return",
-        "WebEntryTests.test_pointer_refocus_preserves_selection_then_keyboard_entry_resumes"
+        "WebEntryTests.test_pointer_refocus_preserves_selection_then_keyboard_entry_resumes",
+        "WebEntryTests.test_webmcp_controls_follow_wrapper_readiness_and_unity_ownership"
       ]
     },
     {

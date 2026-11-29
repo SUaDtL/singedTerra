@@ -161,6 +161,14 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [x] Agent testing through WebMCP  (from feature-spec#SPEC-GAME-WEBMCP)  (done 2026-11-29)
+  - Work origin: feature-spec#SPEC-GAME-WEBMCP
+  - Desc: Discover the game and exercise its local player controls through browser-native tools.
+  - Work type: feature
+  - Work ID: WORK-D7B98EA4254C3AA55CB5824F6E535255
+  - Work operation ID: create-game-webmcp-work-20261129
+  - Spec ID: SPEC-GAME-WEBMCP
+  - Plan ID: PLAN-GAME-WEBMCP
 - [x] Register the Ubuntu mirror regressions in the portable journey inventory  (from https://github.com/SUaDtL/singedTerra/actions/runs/46244881585/job/141289921853)  (done 2026-11-29)
   - Work origin: https://github.com/SUaDtL/singedTerra/actions/runs/46244881585/job/141289921853
   - Desc: The portable runner must require the complete ordered Node test outcomes for stock and regional Ubuntu mirrors while preserving its existing journey identities.
