@@ -59,7 +59,7 @@ asset pipeline and are not included in the browser bundle.
 
 ## Lucide Icons
 
-singedTerra uses selected icons from Lucide 1.80.0.
+singedTerra uses selected icons from Lucide 1.81.0.
 
 ISC License
 
@@ -77,7 +77,9 @@ WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
 ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
 OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
 
-The shopping-bag and chevron-down icons are derived from Feather:
+The `arrow-left`, `arrow-right`, `chevron-down`, `crosshair`, `log-out`,
+`minus`, `plus`, and `x` icons used by singedTerra are derived from Feather
+and carry the MIT License below.
 
 MIT License
 
@@ -1533,9 +1535,9 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/lucide",
-    "version": "1.80.0",
-    "resolved": "https://registry.npmjs.org/lucide/-/lucide-1.80.0.tgz",
-    "integrity": "sha512-3tsjW2GIkBNMYHlpnOUA4bP5jAh20iRHksM92tSsCzu24BktkK103HJfOqPybqJtDgYnY5NEf6LEyBiq0N+KjA==",
+    "version": "1.81.0",
+    "resolved": "https://registry.npmjs.org/lucide/-/lucide-1.81.0.tgz",
+    "integrity": "sha512-qdTqSaFN1Q3+KW3FkXkr25xQzMRZdZAwjlSz2o30pUNToIUhWyYN+juYn8CCuIKLK2OSa1r4X0sPV99T9hPFBg==",
     "license": "ISC"
   },
   {
