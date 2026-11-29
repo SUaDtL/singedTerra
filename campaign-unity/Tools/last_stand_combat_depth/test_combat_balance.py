@@ -2,8 +2,11 @@
 from pathlib import Path
 import json
 import copy
+import os
+import shutil
 import tempfile
 import unittest
+from unittest import mock
 from measure_combat_balance import PROJECT, sources, hashes, compile_csharp, run_csharp, validate_report
 
 
@@ -29,6 +32,45 @@ class CombatBalanceTests(unittest.TestCase):
         result = run_csharp(self.exe, ["check", name], timeout_seconds=120)
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
         self.assertEqual(result.stdout.strip(), "PASS " + name)
+
+    def test_exact_profile_digest_bytes(self): self.case("profile-digests")
+
+    def test_profile_helper_ignores_node_startup_options_and_requires_an_installed_node(self):
+        with mock.patch.dict(os.environ, {"NODE_OPTIONS": "--invalid-measurement-option"}):
+            self.case("profile-digests")
+        with tempfile.TemporaryDirectory(dir=".") as folder:
+            decoy = Path(folder) / ("node.exe" if os.name == "nt" else "node")
+            decoy.write_bytes(b"inert test file")
+            decoy.chmod(0o755)
+            with mock.patch.dict(os.environ, {"PATH": os.path.relpath(folder)}):
+                run = run_csharp(self.exe, ["check", "profile-digests"])
+        self.assertNotEqual(run.returncode, 0)
+        self.assertEqual(run.stdout, "")
+        self.assertIn("Node is required for balance report checksums", run.stderr)
+
+    def test_broken_profile_helpers_never_supply_a_digest(self):
+        with tempfile.TemporaryDirectory(prefix="st-profile-helper-") as folder:
+            root = Path(folder)
+            source = next(path for path in self.paths if path.name == "CombatBalanceMeasurements.cs")
+            copied = root / "campaign-unity" / source.relative_to(PROJECT)
+            copied.parent.mkdir(parents=True)
+            shutil.copyfile(source, copied)
+            helper = root / "scripts/lib/provenance-hash.mjs"
+            helper.parent.mkdir(parents=True)
+            target = root / "Checks.exe"
+            compile_csharp(target, [copied if path == source else path for path in self.paths])
+            for body, expected in (
+                ("process.stdout.write('abc')", "Invalid profile checksum response"),
+                ("process.stdout.write('A'.repeat(64))", "Invalid profile checksum response"),
+                ("process.stdout.write('0'.repeat(64)); process.stderr.write('unexpected output')", "Invalid profile checksum response"),
+                ("process.stdout.write('0'.repeat(64)); process.exitCode = 1", "Profile checksum helper failed"),
+            ):
+                with self.subTest(body=body):
+                    helper.write_text(body, encoding="utf-8")
+                    run = run_csharp(target, ["check", "profile-digests"])
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertEqual(run.stdout, "")
+                    self.assertIn(expected, run.stderr)
 
     def test_reject_free_currency_research_and_first_clear_double_count(self): self.case("conservation")
     def test_single_max_purchase_uses_real_time_without_catchup_replay(self): self.case("cadence")

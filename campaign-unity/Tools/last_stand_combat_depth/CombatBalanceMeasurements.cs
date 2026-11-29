@@ -1,9 +1,12 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Globalization;
 using System.IO;
-using System.Security.Cryptography;
+using System.Runtime.CompilerServices;
 using System.Text;
+using System.Text.RegularExpressions;
+using System.Threading.Tasks;
 using SingedTerra.Encounter;
 using SingedTerra.LastStand;
 
@@ -142,8 +145,74 @@ public static class CombatBalanceMeasurements
     }
     public static Dictionary<string,object> D(params object[] values)
     {var d=new Dictionary<string,object>();for(int n=0;n<values.Length;n+=2)d.Add((string)values[n],values[n+1]);return d;}
+    // A full balance matrix reuses the same earned and allocated profiles across thousands of cells.
+    static readonly Dictionary<string, string> ProfileDigests = new Dictionary<string, string>(StringComparer.Ordinal);
+    const int MaxCachedProfiles = 128;
+    const int ChecksumTimeoutMilliseconds = 30000;
+
     public static string Hash(string value)
-    {using(var sha=SHA256.Create())return BitConverter.ToString(sha.ComputeHash(Encoding.UTF8.GetBytes(value))).Replace("-","").ToLowerInvariant();}
+    {
+        if (value == null) throw new ArgumentNullException(nameof(value));
+        lock (ProfileDigests)
+        {
+            if (ProfileDigests.TryGetValue(value, out string cached)) return cached;
+            string digest = HashProfileBytes(Encoding.UTF8.GetBytes(value));
+            if (ProfileDigests.Count >= MaxCachedProfiles) ProfileDigests.Clear();
+            ProfileDigests.Add(value, digest);
+            return digest;
+        }
+    }
+
+    // The measurement executable is built in a temporary directory. Locate the checked-in
+    // helper next to the measured sources, independently of the executable and launch directory.
+    static string HashProfileBytes(byte[] bytes, [CallerFilePath] string source = "")
+    {
+        var start = new ProcessStartInfo(FindNode(), "provenance-hash.mjs --hash-stdin") {
+            WorkingDirectory = Path.GetFullPath(Path.Combine(Path.GetDirectoryName(source), "../../../scripts/lib")),
+            UseShellExecute = false, CreateNoWindow = true, RedirectStandardInput = true,
+            RedirectStandardOutput = true, RedirectStandardError = true
+        };
+        start.EnvironmentVariables.Clear();
+        string systemRoot = Environment.GetEnvironmentVariable("SystemRoot");
+        if (systemRoot != null) start.EnvironmentVariables["SystemRoot"] = systemRoot;
+        using (var child = Process.Start(start))
+        {
+            var elapsed = Stopwatch.StartNew();
+            var output = child.StandardOutput.ReadToEndAsync();
+            var diagnostics = child.StandardError.ReadToEndAsync();
+            var input = WriteProfileBytes(child.StandardInput.BaseStream, bytes);
+            if (!child.WaitForExit(ChecksumTimeoutMilliseconds))
+            {
+                child.Kill();
+                throw new TimeoutException("Profile checksum helper timed out");
+            }
+            if (child.ExitCode != 0) throw new InvalidOperationException("Profile checksum helper failed");
+            int remaining = (int)Math.Max(0, ChecksumTimeoutMilliseconds - elapsed.ElapsedMilliseconds);
+            if (!Task.WaitAll(new Task[] {input, output, diagnostics}, remaining))
+                throw new TimeoutException("Profile checksum pipes timed out");
+            if (!Regex.IsMatch(output.Result, @"\A[0-9a-f]{64}\z") || diagnostics.Result.Length != 0)
+                throw new InvalidDataException("Invalid profile checksum response");
+            return output.Result;
+        }
+    }
+
+    static async Task WriteProfileBytes(Stream pipe, byte[] bytes)
+    {
+        using (pipe) await pipe.WriteAsync(bytes, 0, bytes.Length).ConfigureAwait(false);
+    }
+
+    static string FindNode()
+    {
+        string name = Path.DirectorySeparatorChar == '\\' ? "node.exe" : "node";
+        foreach (string directory in (Environment.GetEnvironmentVariable("PATH") ?? "").Split(Path.PathSeparator))
+        {
+            if (!Path.IsPathRooted(directory)) continue;
+            if (Path.DirectorySeparatorChar == '\\' && Path.GetPathRoot(directory).Length < 3) continue;
+            string executable = Path.Combine(directory, name);
+            if (File.Exists(executable)) return Path.GetFullPath(executable);
+        }
+        throw new FileNotFoundException("Node is required for balance report checksums");
+    }
     // Save JSON deliberately bounds player records. Stream larger measurement
     // containers without changing that production save admission guard.
     public static void WriteReport(TextWriter writer,object value)

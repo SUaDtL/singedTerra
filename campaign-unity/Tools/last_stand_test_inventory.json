@@ -323,13 +323,16 @@
       "cases": [
         "CombatBalanceTests.test_actual_milestone_award_is_not_repeatable_farm_income",
         "CombatBalanceTests.test_actual_wave_transactions_and_repeat_deployments_conserve_earned_currency",
+        "CombatBalanceTests.test_broken_profile_helpers_never_supply_a_digest",
         "CombatBalanceTests.test_changed_speed_time_bins_match_per_observation_history",
         "CombatBalanceTests.test_confirmed_active_checkpoint_fork_abandons_without_new_rewards",
         "CombatBalanceTests.test_early_income_cannot_cap_long_term_tracks",
         "CombatBalanceTests.test_equal_investment_matchup_tradeoffs",
+        "CombatBalanceTests.test_exact_profile_digest_bytes",
         "CombatBalanceTests.test_large_measurement_report_preserves_complete_nested_records",
         "CombatBalanceTests.test_lower_tier_farming_rate_excludes_first_clear",
         "CombatBalanceTests.test_production_spawn_and_reward_baselines_are_not_accelerated",
+        "CombatBalanceTests.test_profile_helper_ignores_node_startup_options_and_requires_an_installed_node",
         "CombatBalanceTests.test_reject_free_currency_research_and_first_clear_double_count",
         "CombatBalanceTests.test_report_rejects_missing_cells_foreign_profiles_and_extra_purchases",
         "CombatBalanceTests.test_research_cost_and_real_calendar_gate_speed",
@@ -1693,9 +1696,11 @@
       "owner": "CI last-stand-1: npm run test:last-stand:portable",
       "reason": "Approved Node provenance adapter byte equivalence, strict response admission and failure paths; no native or rendered acceptance",
       "cases": [
+        "ApprovedProvenanceTests.test_checksum_process_does_not_inherit_node_startup_options",
         "ApprovedProvenanceTests.test_failures_and_invalid_inputs_never_return_a_digest",
         "ApprovedProvenanceTests.test_large_batch_uses_only_the_approved_cli_and_preserves_order",
         "ApprovedProvenanceTests.test_malformed_partial_or_substituted_replies_are_rejected",
+        "ApprovedProvenanceTests.test_measurement_tool_inventory_binds_the_node_runtime_and_provenance_sources",
         "ApprovedProvenanceTests.test_raw_vectors_and_lf_identity_preserve_bom_and_non_ascii",
         "ApprovedProvenanceTests.test_skills_tools_use_the_approved_provenance_boundary"
       ]
