@@ -553,6 +553,7 @@ describe('Lobby account composition', () => {
   it('keeps the compact account affordance out of the lobby content-width rule', () => {
     const root = document.createElement('div')
     root.id = 'lobby'
+    document.body.append(root)
     const lobby = new Lobby(root, vi.fn(), (onChange) => new FakeAccountSession(onChange))
     lobby.show()
     const panel = root.querySelector<HTMLElement>('.account-panel')

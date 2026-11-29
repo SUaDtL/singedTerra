@@ -161,6 +161,12 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [x] Restore client regression coverage with jsdom 31  (from github:SUaDtL/singedTerra#562:jsdom31-css-regressions)  (done 2026-11-28)
+  - Work origin: github:SUaDtL/singedTerra#562:jsdom31-css-regressions
+  - Desc: Make the eight failed HUD and lobby assertions in PR 562 verify the same layout contracts with the current CSS serialization and cascade.
+  - Work type: fix
+  - Work ID: WORK-464779484E5C4814315642CBA299298A
+  - Work operation ID: work-9032576e9d100689996ae99554a070fad49d3ce0
 - [x] Keep runtime polling journals within the acquisition deadline  (from github:SUaDtL/singedTerra/actions/runs/43290726426/jobs/131436285882/observer-journal)  (done 2026-11-12)
   - Work origin: github:SUaDtL/singedTerra/actions/runs/43290726426/jobs/131436285882/observer-journal
   - Desc: Run 43290726426 job 131436285882 retained a coherent pair within 4578.7ms of page time but hit its wall deadline while full 54.7MB report snapshots ran inside polling. Reproduce snapshot latency through the actual check writer, retain every clock check in the durable journal, defer successful full snapshots until acquisition outcome, and preserve immediate failure snapshots and both eight-second deadlines.
