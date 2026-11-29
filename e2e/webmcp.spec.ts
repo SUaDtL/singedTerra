@@ -74,12 +74,9 @@ test.beforeEach(({}, info) => {
 function chromiumWithWebMCP(mode: 'enable' | 'disable') {
   return test.extend({
     launchOptions: async ({ launchOptions }, use) => {
-      // The Linux runner has no hardware GPU. Its packaged Unity scene requires WebGL 2.
-      const renderer = mode === 'enable' && process.platform === 'linux'
-        ? ['--use-gl=angle', '--use-angle=swiftshader'] : [];
       await use({
         ...launchOptions,
-        args: [...(launchOptions.args ?? []), `--${mode}-features=WebMCP`, ...renderer],
+        args: [...(launchOptions.args ?? []), `--${mode}-features=WebMCP`],
       });
     },
   });
@@ -90,8 +87,11 @@ const disabled = chromiumWithWebMCP('disable');
 const packagedUnity = enabled.extend({
   launchOptions: async ({ launchOptions, playwright }, use) => {
     // Hosted setup grants user namespaces to this exact full Chromium executable.
+    // Only the running Unity player needs software WebGL 2 on hosted Linux.
+    const renderer = process.platform === 'linux' ? ['--use-gl=angle', '--use-angle=swiftshader'] : [];
     await use({
       ...launchOptions,
+      args: [...(launchOptions.args ?? []), ...renderer],
       executablePath: playwright.chromium.executablePath(),
       chromiumSandbox: true,
       ...(process.env['E2E_DENY_EXTERNAL_NETWORK'] === '1' && {

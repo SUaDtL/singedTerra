@@ -161,6 +161,14 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [x] Use the Unity software renderer only for the packaged scene test  (from https://github.com/SUaDtL/singedTerra/actions/runs/46278563506/job/141395450593)  (done 2026-11-29)
+  - Work origin: https://github.com/SUaDtL/singedTerra/actions/runs/46278563506/job/141395450593
+  - Desc: Headless Linux artillery tests stall during splash dismissal under forced Unity graphics flags. Exercise ordinary game controls with the normal Chromium renderer and retain WebGL for the packaged scene.
+  - Work type: fix
+  - Work ID: WORK-26FD3FE0D6ACD878F887EDB043EE0626
+  - Work operation ID: game-webmcp-core-renderer-20261129
+  - Spec ID: SPEC-GAME-WEBMCP
+  - Plan ID: PLAN-GAME-WEBMCP
 - [x] Bind the Shop replay readers to the selected release helpers  (from https://github.com/SUaDtL/singedTerra/actions/runs/46278563506/job/141395450643)  (done 2026-11-29)
   - Work origin: https://github.com/SUaDtL/singedTerra/actions/runs/46278563506/job/141395450643
   - Desc: The portable Shop replay guard failed because its three readers omitted the release reference and source verifier. Require the same complete helper set as the report producer.
