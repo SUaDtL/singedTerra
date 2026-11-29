@@ -161,6 +161,12 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [x] Keep an Ubuntu package fallback on regional EC2 runners  (from https://github.com/SUaDtL/singedTerra/actions/runs/46243834160/job/141286681417)  (done 2026-11-29)
+  - Work origin: https://github.com/SUaDtL/singedTerra/actions/runs/46243834160/job/141286681417
+  - Desc: When a regional EC2 archive cannot supply a Last Stand media dependency, signed package downloads can finish through a distinct official HTTPS mirror.
+  - Work type: fix
+  - Work ID: WORK-4DE7A47366CBB8BC01A59AB4277E9040
+  - Work operation ID: work-2b97eee2f3a92c1d3097d15fc1059b0a38b122ce
 - [x] Retain an independent Ubuntu package mirror for browser CI  (from https://github.com/SUaDtL/singedTerra/actions/runs/46240458757/job/141275999726)  (done 2026-11-29)
   - Work origin: https://github.com/SUaDtL/singedTerra/actions/runs/46240458757/job/141275999726
   - Desc: When the primary Ubuntu package servers stall, GitHub browser and Pages runners must still reach a distinct official HTTPS mirror with APT verification enabled.

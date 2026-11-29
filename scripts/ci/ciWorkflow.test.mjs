@@ -96,8 +96,21 @@ test('Ubuntu mirror repair refuses unknown layouts and does not rewrite lookalik
     'http://azure.archive.ubuntu.com/ubuntu-unrelated\n','x'.repeat(4097)])assert.throws(()=>preferUbuntuArchive(source));
   const unchanged='https://archive.ubuntu.com/ubuntu\n# http://azure.archive.ubuntu.com/ubuntu\nhttps://example.test/?mirror=http://azure.archive.ubuntu.com/ubuntu\n';
   assert.equal(preferUbuntuArchive(unchanged),unchanged);
-  const aws='http://us-east-2.ec2.archive.ubuntu.com/ubuntu/\tpriority:1\nhttps://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n';
-  assert.equal(preferUbuntuArchive(aws),aws);
+});
+
+test('Ubuntu mirror repair keeps the regional EC2 primary and supplies a fallback for missing packages',()=>{
+  for(const region of ['us-east-2','us-west-2'])for(const newline of ['\n','\r\n']) {
+    const primary=`http://${region}.ec2.archive.ubuntu.com/ubuntu/\tpriority:1`;
+    const archive='https://archive.ubuntu.com/ubuntu/\tpriority:2';
+    const security='https://security.ubuntu.com/ubuntu/\tpriority:3';
+    const input=[primary,archive,security,''].join(newline);
+    const fallback='https://azure.archive.ubuntu.com/ubuntu/\tpriority:4';
+    const result=preferUbuntuArchive(input);
+    assert.deepEqual(result.split(newline).filter(Boolean).sort(),[primary,archive,security,fallback].sort());
+    assert.equal(preferUbuntuArchive(result),result);
+    const unknown=input.replace('ec2.archive.ubuntu.com','ec2.archive.ubuntu.com.example.test');
+    assert.equal(preferUbuntuArchive(unknown),unknown);
+  }
 });
 
 test('Ubuntu mirror file preparation changes only its admitted regular file',()=>{
