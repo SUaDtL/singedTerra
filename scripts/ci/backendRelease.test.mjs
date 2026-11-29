@@ -125,7 +125,7 @@ async function writeReleaseFixture(directory, newline) {
 
   const manifest = {
     schemaVersion: 1,
-    supabaseCliVersion: '3.0.0',
+    supabaseCliVersion: '3.4.0',
     config: { path: 'supabase/config.toml', sha256: sha256(lfBytes(sources.config)) },
     functionShared: { path: 'supabase/functions/_shared', sha256: fixtureTreeDigest(sources.functionShared) },
     verifiedReplayShared: { path: 'shared/src', sha256: fixtureTreeDigest(sources.verifiedReplayShared) },
@@ -152,11 +152,11 @@ async function writeReleaseFixture(directory, newline) {
     'deploy:backend:functions': 'node scripts/ci/reviewedConfigDiff.mjs functions',
     'deploy:backend': 'npm run backend:release:check && npm run deploy:backend:migrations && npm run deploy:backend:config && npm run deploy:backend:functions',
   };
-  await writeFile(join(directory, 'package.json'), JSON.stringify({ private: true, scripts, devDependencies: { supabase: '3.0.0' } }), 'utf8');
+  await writeFile(join(directory, 'package.json'), JSON.stringify({ private: true, scripts, devDependencies: { supabase: '3.4.0' } }), 'utf8');
   await writeFile(join(directory, 'package-lock.json'), JSON.stringify({
     packages: {
-      '': { devDependencies: { supabase: '3.0.0' } },
-      'node_modules/supabase': { version: '3.0.0' },
+      '': { devDependencies: { supabase: '3.4.0' } },
+      'node_modules/supabase': { version: '3.4.0' },
     },
   }), 'utf8');
   await writeFile(
@@ -184,7 +184,7 @@ function ciRun(overrides = {}) {
 test('the checked-in backend manifest exactly describes the current release inputs without a circular source SHA', () => {
   const result = loadAndValidateManifest(root);
   assert.equal(result.manifest.schemaVersion, 1);
-  assert.equal(result.manifest.supabaseCliVersion, '3.0.0');
+  assert.equal(result.manifest.supabaseCliVersion, '3.4.0');
   assert.equal(result.manifest.functions.length, 22);
   assert.deepEqual(result.manifest.migrations.slice(-2).map(entry => entry.path), [
     'supabase/migrations/024_verified_challenge_rewards.sql',
@@ -486,7 +486,7 @@ test('the actual config release script requires a reviewed proposal before its e
   await cp(join(root,'node_modules','@typescript','old'),join(fixture,'node_modules','@typescript','old'),{recursive:true});
   await copyFile(join(root,'scripts','ci','backendRelease.mjs'),join(fixture,'scripts','ci','backendRelease.mjs'));
   await copyFile(join(root,'scripts','ci','reviewedConfigDiff.mjs'),join(fixture,'scripts','ci','reviewedConfigDiff.mjs'));
-  await writeFile(join(fixture,'node_modules','supabase','dist','supabase.js'),"const fs=require('node:fs'); const args=process.argv.slice(2); if(args[0]==='--version') {if(process.env.SUPABASE_CLI_BINARY_OVERRIDE || process.env.REVIEWED_CONFIG_PROPOSAL)fs.writeFileSync(process.env.VERSION_LEAK_MARKER,'leaked'); console.log('3.0.0');} else if(args[0]==='config'&&args[1]==='diff') {if(process.env.FAKE_FAIL){process.stderr.write('private-probe-sentinel');process.exit(1);}if(process.env.FAKE_ADD_CONFIG)fs.writeFileSync('supabase/config.json','{}');if(process.env.FAKE_ADD_MIGRATION)fs.writeFileSync('supabase/migrations/002_unreviewed.sql','select 2;');console.log(process.env.FAKE_PROPOSAL);} else fs.writeFileSync(process.env.PROBE_OUTPUT,JSON.stringify({args,workdir:process.env.SUPABASE_WORKDIR??null,project:process.env.SUPABASE_PROJECT_ID??null,reviewed:process.env.REVIEWED_CONFIG_PROPOSAL??null}));\n");
+  await writeFile(join(fixture,'node_modules','supabase','dist','supabase.js'),"const fs=require('node:fs'); const args=process.argv.slice(2); if(args[0]==='--version') {if(process.env.SUPABASE_CLI_BINARY_OVERRIDE || process.env.REVIEWED_CONFIG_PROPOSAL)fs.writeFileSync(process.env.VERSION_LEAK_MARKER,'leaked'); console.log('3.4.0');} else if(args[0]==='config'&&args[1]==='diff') {if(process.env.FAKE_FAIL){process.stderr.write('private-probe-sentinel');process.exit(1);}if(['config.json','config.jsonc'].includes(process.env.FAKE_ADD_CONFIG))fs.writeFileSync('supabase/'+process.env.FAKE_ADD_CONFIG,'{}');if(process.env.FAKE_ADD_MIGRATION)fs.writeFileSync('supabase/migrations/002_unreviewed.sql','select 2;');console.log(process.env.FAKE_PROPOSAL);} else fs.writeFileSync(process.env.PROBE_OUTPUT,JSON.stringify({args,workdir:process.env.SUPABASE_WORKDIR??null,project:process.env.SUPABASE_PROJECT_ID??null,reviewed:process.env.REVIEWED_CONFIG_PROPOSAL??null}));\n");
   const manifest=readFileSync(join(fixture,'supabase','backend-release-manifest.json'));
   const config=readFileSync(join(fixture,'supabase','config.toml'));
   const packageJson = JSON.parse(readFileSync(join(fixture, 'package.json'), 'utf8'));
@@ -498,7 +498,7 @@ test('the actual config release script requires a reviewed proposal before its e
   execFileSync('git',['add','package.json','package-lock.json','scripts/ci/reviewedConfigDiff.mjs','scripts/ci/backendRelease.mjs','supabase','shared'],{cwd:fixture});
   execFileSync('git',['-c','user.name=Test','-c','user.email=test@example.invalid','commit','--quiet','-m','fixture'],{cwd:fixture});
   const sourceSha=execFileSync('git',['rev-parse','HEAD'],{cwd:fixture,encoding:'utf8'}).trim();
-  const binding={sourceSha,manifestSha256:sha256(manifest),configSha256:sha256(config),cliVersion:'3.0.0',projectRef:ref};
+  const binding={sourceSha,manifestSha256:sha256(manifest),configSha256:sha256(config),cliVersion:'3.4.0',projectRef:ref};
   const reviewedProposal=prepareProposal(proposal,binding);
   const npmCli = [
     process.env.npm_execpath,
@@ -545,17 +545,19 @@ test('the actual config release script requires a reviewed proposal before its e
   assert.notEqual(runProbe('probe-migrations').status,0);
   assert.equal(readFileSync(output,'utf8'),'no-mutation');
   await rm(extra);
-  const alternate=join(fixture,'supabase','config.json');
-  await writeFile(alternate,'{}');
-  assert.notEqual(runProbe('probe-config').status,0);
-  assert.equal(readFileSync(output,'utf8'),'no-mutation');
-  await rm(alternate);
-  const afterDiffConfig=spawnSync(process.execPath,[npmCli,'--ignore-scripts','run','probe-config'],{
-    cwd:fixture,encoding:'utf8',shell:false,env:{...fixtureEnv,FAKE_ADD_CONFIG:'1'},
-  });
-  assert.notEqual(afterDiffConfig.status,0);
-  assert.equal(readFileSync(output,'utf8'),'no-mutation');
-  await rm(alternate);
+  for (const name of ['config.json', 'config.jsonc']) {
+    const alternate = join(fixture, 'supabase', name);
+    await writeFile(alternate, '{}');
+    assert.notEqual(runProbe('probe-config').status, 0, name);
+    assert.equal(readFileSync(output, 'utf8'), 'no-mutation');
+    await rm(alternate);
+    const afterDiffConfig = spawnSync(process.execPath, [npmCli, '--ignore-scripts', 'run', 'probe-config'], {
+      cwd: fixture, encoding: 'utf8', shell: false, env: { ...fixtureEnv, FAKE_ADD_CONFIG: name },
+    });
+    assert.notEqual(afterDiffConfig.status, 0, name);
+    assert.equal(readFileSync(output, 'utf8'), 'no-mutation');
+    await rm(alternate);
+  }
   const afterDiffMigration=spawnSync(process.execPath,[npmCli,'--ignore-scripts','run','probe-migrations'],{
     cwd:fixture,encoding:'utf8',shell:false,env:{...fixtureEnv,FAKE_ADD_MIGRATION:'1'},
   });

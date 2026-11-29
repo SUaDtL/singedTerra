@@ -145,9 +145,7 @@ export async function buildCandidate({ root = toolRoot } = {}) {
   if (Array.isArray(built) && built.length !== 1) fail('forbidden retained output shape')
   const output = Array.isArray(built) ? built[0] : built
   if (!output.output || output.output.length !== 1) fail('forbidden retained output shape')
-  // Bundler region comments contain filesystem-dependent display paths only.
-  // Drop them without touching authored comments or executable statements.
-  const bundled = lf(output.output[0].code).replace(/^\/\/#(?:end)?region.*\n/gm, '')
+  const bundled = lf(output.output[0].code)
   const code = '// Generated retained cq1; MIT, singedTerra contributors. Do not regenerate in normal builds.\n' + bundled
   inspect(code, 'cq1.mjs', true)
   const sourceInputs = [...sources.values()].sort((a, b) => a.path < b.path ? -1 : a.path > b.path ? 1 : 0)

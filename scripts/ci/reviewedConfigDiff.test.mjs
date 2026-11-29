@@ -3,7 +3,7 @@ import test from 'node:test';
 import { prepareProposal, verifyProposal, executeReviewedRelease } from './reviewedConfigDiff.mjs';
 
 const ref='abcdefghijklmnopqrst';
-const binding={sourceSha:'a'.repeat(40),manifestSha256:'b'.repeat(64),configSha256:'c'.repeat(64),cliVersion:'3.0.0',projectRef:ref};
+const binding={sourceSha:'a'.repeat(40),manifestSha256:'b'.repeat(64),configSha256:'c'.repeat(64),cliVersion:'3.4.0',projectRef:ref};
 const proposal=()=>({schema_version:1,config_schema:'https://example.invalid/schema',target:{kind:'linked',project_ref:ref,environment:'production',local_scope:'base'},scope:{present:['api','auth','database','pooler','realtime','storage'],missing:[]},changes:[{path:['auth','enable_signup'],class:'update',declared:true,local:true,remote:false}],masked:[],unmanaged:[],counts:{update:1,remote_only:0,local_only:0,total:1},message:'1 config difference found.'});
 
 test('binds the reviewed config proposal to source, manifest, target, CLI and exact changes',()=>{
@@ -13,6 +13,8 @@ test('binds the reviewed config proposal to source, manifest, target, CLI and ex
   assert.throws(()=>verifyProposal(value,binding,''),/reviewed.*proposal/i);
   assert.throws(()=>verifyProposal({...value,changes:[{...value.changes[0],local:false}]},binding,reviewedProposal),/does not match/i);
   assert.throws(()=>verifyProposal(value,{...binding,sourceSha:'d'.repeat(40)},reviewedProposal),/does not match/i);
+  assert.throws(()=>prepareProposal(value,{...binding,cliVersion:'3.0.0'}),/binding/i);
+  assert.throws(()=>prepareProposal(value,{...binding,cliVersion:'3.2.0'}),/binding/i);
   assert.throws(()=>prepareProposal({...value,target:{...value.target,project_ref:'z'.repeat(20)}},binding),/target/i);
   assert.throws(()=>prepareProposal({...value,target:{...value.target,parent_project_ref:'z'.repeat(20)}},binding),/parent/i);
   for(const field of ['masked','unmanaged'])assert.throws(()=>prepareProposal({...value,[field]:[['auth','secret']]},binding),/incomplete/i);
