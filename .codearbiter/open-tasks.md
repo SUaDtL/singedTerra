@@ -161,6 +161,12 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [x] Register the Ubuntu mirror regressions in the portable journey inventory  (from https://github.com/SUaDtL/singedTerra/actions/runs/46244881585/job/141289921853)  (done 2026-11-29)
+  - Work origin: https://github.com/SUaDtL/singedTerra/actions/runs/46244881585/job/141289921853
+  - Desc: The portable runner must require the complete ordered Node test outcomes for stock and regional Ubuntu mirrors while preserving its existing journey identities.
+  - Work type: fix
+  - Work ID: WORK-A63C1888FFC86C63C73D67DEA8220F01
+  - Work operation ID: work-f583313785470d24c1571210255031bb786f36ca
 - [x] Keep an Ubuntu package fallback on regional EC2 runners  (from https://github.com/SUaDtL/singedTerra/actions/runs/46243834160/job/141286681417)  (done 2026-11-29)
   - Work origin: https://github.com/SUaDtL/singedTerra/actions/runs/46243834160/job/141286681417
   - Desc: When a regional EC2 archive cannot supply a Last Stand media dependency, signed package downloads can finish through a distinct official HTTPS mirror.

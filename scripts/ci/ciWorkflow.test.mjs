@@ -61,7 +61,7 @@ test('every CI and Pages browser installer prepares the official Ubuntu archive'
   }
 });
 
-test('Ubuntu mirror repair keeps a distinct HTTPS fallback and preserves runner priorities and line endings',()=>{
+test('Ubuntu mirror repair preserves priorities, unrelated feeds and line endings',()=>{
   for(const protocol of ['http','https'])for(const slash of ['','/'])for(const newline of ['\n','\r\n']) {
     const secondary='\thttps://archive.ubuntu.com/ubuntu/\tpriority:2';
     const primary=`${protocol}://azure.archive.ubuntu.com/ubuntu${slash} priority:1`;

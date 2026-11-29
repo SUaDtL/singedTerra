@@ -75,7 +75,9 @@ PREREQUISITES = (
 # Reviewed fixed complete selection; deleting a Node case cannot erase its expectation.
 MAINTAINED_COMPLETE = ('every CI and Pages browser installer prepares the official Ubuntu archive',
  'Ubuntu mirror repair preserves priorities, unrelated feeds and line endings',
+ 'Ubuntu mirror repair handles the stock runner without a cloud priority-one entry',
  'Ubuntu mirror repair refuses unknown layouts and does not rewrite lookalike endpoints',
+ 'Ubuntu mirror repair keeps the regional EC2 primary and supplies a fallback for missing packages',
  'Ubuntu mirror file preparation changes only its admitted regular file',
  '15-minute CI partitions core, product, tier and every Campaigns viewport',
  'required CI runs current wave gate and checkpoint reader regressions',
