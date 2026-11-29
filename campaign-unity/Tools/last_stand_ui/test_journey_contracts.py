@@ -96,6 +96,7 @@ MAINTAINED_COMPLETE = ('every CI and Pages browser installer prepares the offici
  'candidate matrix rejects omitted coverage or digest verification',
  'rejects nonlocal, wrong-base and credentialed journey admission',
  'native Chrome enforces deny-external proxy before startup',
+ 'only Linux functional qualification selects the software OpenGL ES driver',
  'rejects escaped evidence parent before writing',
  'rejects resolved evidence junction escape before writing',
  'rejects external origin before fault or rejoin fixtures',

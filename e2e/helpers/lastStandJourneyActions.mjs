@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import {elapsedTicks,validateModelObservation,sameDocument} from './lastStandRuntimeObservation.mjs';
 import {tierJourneyControlGeometry} from './lastStandTierJourney.mjs';
 import {revealObservedLastStandControl} from './lastStandControlReveal.mjs';
+import {pollJourneyCondition,withinJourneyDeadline} from './lastStandJourneyHost.mjs';
 
 // The caller supplies live state through getters; host adapters can be inert in tests.
 export function createJourneyActions(runtime) {
@@ -82,11 +83,31 @@ export function createJourneyActions(runtime) {
     });
 
   const resize=context.resize??(async(viewport,{capture=true}={})=>{
-      const start=context.layouts.length;await context.page.setViewportSize({width:viewport.width,height:viewport.height});
-      await context.page.waitForTimeout(400);
-      const pixels=await context.page.locator('#unity-canvas').evaluate(element=>({width:element.width,height:element.height}));
-      if(Math.abs(context.layouts.at(-1).width-pixels.width)>1 || Math.abs(context.layouts.at(-1).height-pixels.height)>1)
-        await until(context.layouts,start,item=>Math.abs(item.width-pixels.width)<=1 && Math.abs(item.height-pixels.height)<=1,8);
+      const load=context.load;
+      await context.page.setViewportSize({width:viewport.width,height:viewport.height});
+      const canvas=context.page.locator('#unity-canvas');
+      let firstSettledFrame;
+      const canvasSettled=async()=>{
+        const sample=await canvas.evaluate(element=>new Promise(done=>requestAnimationFrame(frame=>{
+          const box=element.getBoundingClientRect();
+          done({frame,origin:performance.timeOrigin,width:innerWidth,height:innerHeight,
+            backingWidth:element.width,backingHeight:element.height,
+            expectedBackingWidth:box.width*devicePixelRatio,expectedBackingHeight:box.height*devicePixelRatio});
+        })));
+        const layout=context.layouts.at(-1);
+        if(sample.width!==viewport.width || sample.height!==viewport.height ||
+          !layout || layout.load!==load || layout.timeOrigin!==sample.origin ||
+          sample.expectedBackingWidth<=0 || sample.expectedBackingHeight<=0 ||
+          Math.abs(sample.expectedBackingWidth-sample.backingWidth)>1 || Math.abs(sample.expectedBackingHeight-sample.backingHeight)>1 ||
+          Math.abs(layout.width-sample.backingWidth)>1 || Math.abs(layout.height-sample.backingHeight)>1) {
+          firstSettledFrame=undefined;return false;
+        }
+        // Unity's control reflow follows its backing resize. Start the settling interval
+        // on the first matching frame, including when Unity deduplicates an unchanged layout.
+        firstSettledFrame??=sample.frame;
+        return sample.frame-firstSettledFrame>=400;
+      };
+      await withinJourneyDeadline(8_000,'resized canvas and Unity layout',signal=>pollJourneyCondition(canvasSettled,signal));
       await geometry('Menu');
       const outer=await context.page.evaluate(()=>({width:innerWidth,height:innerHeight,scrollWidth:document.documentElement.scrollWidth,
         scrollHeight:document.documentElement.scrollHeight,nav:document.querySelector('#last-stand-nav').getBoundingClientRect().toJSON(),

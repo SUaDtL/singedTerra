@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as journey from '../../e2e/helpers/lastStandJourney.mjs';
 import {browserMatrix} from './browserMatrix.mjs';
+import {tierJourneyControlGeometry} from '../../e2e/helpers/lastStandTierJourney.mjs';
 import {assertLastStandMatrix,lastStandMatrixResultFiles} from './lastStandMatrixResult.mjs';
 import {mkdtempSync,mkdirSync,writeFileSync,unlinkSync,rmdirSync} from 'node:fs';
 import {tmpdir} from 'node:os';
@@ -22,7 +23,7 @@ test('matrix guards run before npm install without third-party packages',()=>{
       '--test-skip-pattern=matrix guards run before npm install without third-party packages','scripts/ci/browserMatrix.test.mjs'],
       {cwd:process.cwd(),env:{...environment,NODE_PATH:''},encoding:'utf8',timeout:20000,maxBuffer:128*1024});
     assert.ifError(result.error);assert.equal(result.status,0,result.stderr||result.stdout);
-    assert.match(result.stdout,/^# pass 17$/m);assert.match(result.stdout,/^# skipped 0$/m);
+    assert.match(result.stdout,/^# pass 18$/m);assert.match(result.stdout,/^# skipped 0$/m);
   `,{additionalSources:['scripts/ci/browserMatrix.test.mjs','scripts/ci/browserMatrix.mjs',
     'scripts/ci/lastStandDependencyFreeFixture.mjs','scripts/ci/lastStandMatrixResult.mjs','scripts/ci/lastStandQualification.mjs',
     'scripts/ci/lastStandWaveMatrixResult.mjs','scripts/ci/lastStandWaveQualification.mjs']});
@@ -355,6 +356,48 @@ test('native Return inspects the Last Stand-only library without launching retir
 
 });
 
+test('resize measures controls only after the browser and Unity have settled on the same viewport', async t => {
+  t.mock.timers.enable({apis:['setTimeout']});
+  const viewport={width:1280,height:720}, box={x:0,y:104,width:1280,height:616};
+  const wide={width:1920,height:976};
+  async function run({dpr=1, transition=false, reflow=false, stale=false, foreign=false, targetHeight=44}={}) {
+    const backing={width:box.width*dpr,height:box.height*dpr};
+    const layout=(size,height,width)=>({...size,load:1,timeOrigin:foreign?101:100,coordinates:'top-left',
+      controls:[{name:'Menu',active:true,interactable:true,x:0,y:0,width,height}],shopControls:[],settingsControls:[]});
+    const previous=layout(wide,48,56),current=layout(backing,targetHeight*dpr,52*dpr);
+    const layouts=[transition||stale?previous:reflow?layout(backing,40.698,52):current];
+    let samples=0,measurements=0;
+    const page={
+      setViewportSize:async actual=>assert.deepEqual(actual,viewport),waitForTimeout:async()=>{},
+      locator:()=>({evaluate:async read=>{
+        samples++;
+        const pixels=stale || (transition && samples===1)?wide:backing;
+        if((transition || reflow) && !stale && samples===3)layouts.push(current);
+        const element={...pixels,getBoundingClientRect:()=>box};
+        return runInNewContext('('+read.toString()+')(element)',{element,innerWidth:1280,innerHeight:720,
+          devicePixelRatio:dpr,performance:{timeOrigin:100},requestAnimationFrame:frame=>frame(samples*200)});
+      }}),
+      evaluate:async()=>({width:1280,height:720,scrollWidth:1280,scrollHeight:720,nav:{bottom:104},
+        link:{x:0,y:0,right:44,bottom:44},loss:{x:0,y:44,right:44,bottom:88}}),
+    };
+    const {resize}=journey.createJourneyActions({page,layouts,load:1,keyboardFocus:async()=>{},check:(ok,name)=>assert.ok(ok,name),
+      geometry:async()=>{measurements++;tierJourneyControlGeometry(layouts.at(-1),box);}});
+    const result=resize(viewport,{capture:false}).then(()=>null,error=>error);
+    for(let step=0;step<9;step++){await new Promise(done=>setImmediate(done));t.mock.timers.tick(50);}
+    t.mock.timers.tick(8_000);
+    return {error:await result,measurements,records:layouts.length};
+  }
+  assert.deepEqual(await run({transition:true}),{error:null,measurements:1,records:2});
+  assert.deepEqual(await run({reflow:true}),{error:null,measurements:1,records:2});
+  assert.deepEqual(await run({dpr:2}),{error:null,measurements:1,records:1});
+  const small=await run({targetHeight:43});
+  assert.match(small.error.message,/44 CSS pixel target: Menu/);assert.equal(small.measurements,1);
+  for(const invalid of [{stale:true},{foreign:true}]) {
+    const result=await run(invalid);
+    assert.match(result.error.message,/canvas.*layout/i);assert.equal(result.measurements,0);
+  }
+});
+
 test('actual HUD geometry reads CSS bounds and backing pixels in one DOM snapshot', async () => {
   for(const fault of [undefined,'hidden','collapsed','zero-area','backing-size']) {
     let reads=0;
@@ -378,14 +421,15 @@ test('actual HUD geometry reads CSS bounds and backing pixels in one DOM snapsho
 });
 
 test('actual phase inspection captures once while preserving geometry and focus checks',async()=>{
-  const viewport={name:'standard',width:1280,height:720},captures=[];let geometry=0,focus=0;
+  const viewport={name:'standard',width:1280,height:720},captures=[];let geometry=0,focus=0,frame=0;
   const {phaseMatrix}=journey.createJourneyActions({
     assert,check:(ok,name)=>assert.ok(ok,name),states:[{phase:'garage',paused:false}],
-    layouts:[{width:1280,height:720}],report:{screenshots:[]},
+    load:1,layouts:[{width:1280,height:616,load:1,timeOrigin:100}],report:{screenshots:[]},
     matrix:{viewports:[],phaseViewports:[viewport],captureViewport:viewport},captureViewport:viewport,
     geometry:async()=>{geometry++;},keyboardFocus:async()=>{focus++;},screenshot:async name=>{captures.push(name);},
     page:{setViewportSize:async()=>{},viewportSize:()=>viewport,waitForTimeout:async()=>{},
-      locator:()=>({evaluate:async()=>({width:1280,height:720})}),evaluate:async()=>({width:1280,height:720,
+      locator:()=>({evaluate:async()=>({width:1280,height:720,backingWidth:1280,backingHeight:616,
+        expectedBackingWidth:1280,expectedBackingHeight:616,origin:100,frame:frame+=400})}),evaluate:async()=>({width:1280,height:720,
         scrollWidth:1280,scrollHeight:720,nav:{bottom:80},link:{x:0,y:0,right:40,bottom:40},loss:{x:50,y:0,right:100,bottom:40}})},
   });
   await phaseMatrix('garage');

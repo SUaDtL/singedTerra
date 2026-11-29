@@ -119,21 +119,41 @@ test('Linux already-visible focus needs one current DOM read without redundant a
   const calls=[];
   await run({platform:'linux'},{
     bringToFront:async()=>calls.push('activate'),waitForFunction:async()=>calls.push('wait'),
-    evaluate:async expression=>{assert.equal(expression,'!document.hidden && document.hasFocus()');calls.push('read');return true;},
+    evaluate:async read=>{calls.push('read');return runInNewContext('('+read.toString()+')()', {document:{hidden:false,hasFocus:()=>true}});},
   },{},{},async()=>assert.fail('No Windows native qualification on Linux'),ok=>assert.ok(ok));
   assert.deepEqual(calls,['read'],'An already focused Linux document needs no repeated renderer activation/wait roundtrips');
 });
 
-test('Linux missing focus still requires actual activation, a bounded wait and fresh confirmation',async()=>{
+test('Linux missing focus still requires actual activation, a bounded wait and fresh confirmation',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
   for(const returned of [true,false]){
     const calls=[];let reads=0;
     const action=run({platform:'linux'},{
-      bringToFront:async()=>calls.push('activate'),waitForFunction:async(_expr,_arg,options)=>{
-        calls.push('wait');assert.equal(options.timeout,10000);},
-      evaluate:async()=>{calls.push('read');return ++reads===1?false:returned;},
+      bringToFront:async()=>calls.push('activate'),
+      waitForFunction:()=>assert.fail('Page policy disallows compiling a polling expression on a later frame'),
+      evaluate:async()=>{calls.push('read');reads++;return reads===3 || (reads===4 && returned);},
     },{},{},async()=>assert.fail('No Windows native qualification on Linux'),ok=>assert.ok(ok));
-    if(returned)await action;else await assert.rejects(action);
-    assert.deepEqual(calls,['read','activate','wait','read']);
+    const result=returned?action:assert.rejects(action);
+    await new Promise(done=>setImmediate(done));
+    t.mock.timers.tick(50);
+    await result;
+    assert.deepEqual(calls,['read','activate','read','read','read']);
+  }
+  for(const stallAt of [1,2,3]) {
+    let reads=0,activations=0,resume,error;
+    const stalled=run({platform:'linux'},{
+      bringToFront:async()=>{activations++;},
+      evaluate:()=>++reads===stallAt?new Promise(done=>{resume=done;}):reads>1,
+    },{},{},()=>assert.fail('Unexpected native activation'),ok=>assert.ok(ok));
+    stalled.catch(failure=>{error=failure;});
+    await new Promise(done=>setImmediate(done));
+    t.mock.timers.tick(10_000);
+    await new Promise(done=>setImmediate(done));
+    assert.match(error?.message??'',/document focus and visibility/,'Every focus read shares the host deadline');
+    resume(false);
+    await new Promise(done=>setImmediate(done));
+    assert.equal(activations,stallAt===1?0:1,'A late renderer reply cannot activate a timed-out tab');
+    assert.equal(reads,stallAt);
   }
 });
 
@@ -141,26 +161,24 @@ test('owned native foreground is established before waiting for document focus',
   const calls=[];let established=false;
   await run({platform:'win32'}, {
     bringToFront:async()=>calls.push('cdp'),
-    waitForFunction:async()=>{assert.ok(established,'DOM focus cannot precede owned native establishment');calls.push('dom');},
-    evaluate:async()=>established,
+    evaluate:async()=>{assert.ok(established,'DOM focus cannot precede owned native establishment');calls.push('dom');return true;},
   },{}, {},async()=>{established=true;calls.push('native');},condition=>assert.ok(condition));
-  assert.deepEqual(calls,['cdp','native','dom']);
+  assert.deepEqual(calls,['cdp','native','dom','dom']);
 });
 
 test('Windows already-focused DOM still requires owned native foreground proof',async()=>{
   const calls=[];let established=false;
   await run({platform:'win32'},{
     bringToFront:async()=>calls.push('activate'),
-    waitForFunction:async()=>{assert.ok(established);calls.push('wait');},
     evaluate:async()=>{assert.ok(established,'A true DOM result cannot bypass native establishment');calls.push('read');return true;},
   },{},{},async()=>{established=true;calls.push('native');},ok=>assert.ok(ok));
-  assert.deepEqual(calls,['activate','native','wait','read']);
+  assert.deepEqual(calls,['activate','native','read','read']);
 });
 
 test('native foreground refusal propagates before a DOM wait can proceed',async()=>{
   const failure=new Error('explicit inert native establishment refusal');let waits=0;
   await assert.rejects(run({platform:'win32'}, {
-    bringToFront:async()=>{},waitForFunction:async()=>{waits++;},evaluate:async()=>false,
+    bringToFront:async()=>{},evaluate:async()=>{waits++;return false;},
   },{}, {},async()=>{throw failure;},condition=>assert.ok(condition)),error=>error===failure);
   assert.equal(waits,0,'A refused native prerequisite must not reach document waits');
 });
