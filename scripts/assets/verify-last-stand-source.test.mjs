@@ -1,6 +1,7 @@
 import { strict as assert } from 'node:assert';
+import { spawnSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
+import { copyFileSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, unlinkSync, writeFileSync, readFileSync, readdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { test } from 'node:test';
@@ -107,5 +108,102 @@ test('current wrapper binding admits refresh without rewriting export pins', () 
     assert.doesNotThrow(()=>verifyLastStandPayload(root,repo));
     writeFileSync(wrapperPath,'unbound drift');
     assert.throws(()=>verifyLastStandPayload(root,repo),/wrapper source/);
+  } finally {rmSync(repo,{recursive:true,force:true});}
+});
+
+test('portable wrapper refresh verifies the candidate before publishing either file', () => {
+  const {repo,root,files}=fixture();
+  try {
+    const tools=join(repo,'campaign-unity/Tools');
+    for (const name of ['make_web_entry.py','web-index-template.html'])
+      copyFileSync(new URL('../../campaign-unity/Tools/'+name,import.meta.url),join(tools,name));
+    const verifier=join(repo,'scripts/assets');
+    mkdirSync(verifier,{recursive:true});
+    for (const name of ['verify-last-stand.mjs','verify-last-stand-source.mjs'])
+      copyFileSync(new URL(name,import.meta.url), join(verifier,name));
+    const call=(probe='')=>spawnSync('python',['-B','-c',[
+      'from pathlib import Path', 'import sys, os', 'import package_last_stand_web as pack',
+      'repo = Path(sys.argv[1])', probe, 'pack.refresh_packaged_wrapper(repo)',
+    ].join('\n'),repo],
+      {cwd:new URL('../../campaign-unity/Tools/',import.meta.url), encoding:'utf8'});
+    const index=join(root,'index.html'),manifest=join(root,'asset-manifest.json');
+    const oldIndex=readFileSync(index),oldManifest=readFileSync(manifest);
+    for (const directory of [join(repo,'client'),join(repo,'client/public'),root]) {
+      const saved=join(repo,'original-directory');
+      renameSync(directory,saved);
+      try {
+        symlinkSync(saved,directory,process.platform==='win32'?'junction':'dir');
+        const rejected=call();
+        assert.notEqual(rejected.status,0);
+        assert.match(rejected.stderr,/directory|linked/i);
+        assert.deepEqual(readFileSync(index),oldIndex);
+        assert.deepEqual(readFileSync(manifest),oldManifest);
+      } finally {
+        unlinkSync(directory);
+        renameSync(saved,directory);
+      }
+    }
+    for (const [name,timing] of [['make_web_entry.py','after_verify'],['web-index-template.html','after_render']]) {
+      const path=join(tools,name),original=readFileSync(path);
+      const rejected=call([
+        'run = pack.subprocess.run',
+        'render = pack.render_web_entry',
+        'def change():',
+        '    path = repo / "campaign-unity" / "Tools" / '+JSON.stringify(name),
+        '    path.write_bytes(path.read_bytes() + b"\\n")',
+        'def after_run(argv, **kwargs):',
+        '    result = run(argv, **kwargs)',
+        '    if (argv[0] == "node") == '+(timing==='after_verify'?'True':'False')+': change()',
+        '    return result',
+        'def after_cached_render(*args):',
+        '    result = render(*args)',
+        timing==='after_render'?'    change()':'    pass',
+        '    return result',
+        'pack.subprocess.run, pack.render_web_entry = after_run, after_cached_render',
+      ].join('\n'));
+      assert.notEqual(rejected.status,0);
+      assert.deepEqual(readFileSync(index),oldIndex);
+      assert.deepEqual(readFileSync(manifest),oldManifest);
+      writeFileSync(path,original);
+    }
+    const publicDir=join(repo,'client/public'),moved=join(repo,'previous-public');
+    const redirected=call([
+      'run = pack.subprocess.run',
+      'def after_verification(argv, **kwargs):',
+      '    result = run(argv, **kwargs)',
+      '    if argv[0] == "node":',
+      "        run(['node','-e',\"const f=require('node:fs'); const [a,b]=process.argv.slice(1); f.renameSync(a,b); f.symlinkSync(b,a,process.platform==='win32'?'junction':'dir')\",str(repo/'client/public'),str(repo/'previous-public')],check=True)",
+      '    return result',
+      'pack.subprocess.run = after_verification',
+    ].join('\n'));
+    try {
+      assert.notEqual(redirected.status,0);
+      assert.match(redirected.stderr,/directory|linked/i);
+      assert.deepEqual(readFileSync(join(moved,'last-stand/index.html')),oldIndex);
+      assert.deepEqual(readFileSync(join(moved,'last-stand/asset-manifest.json')),oldManifest);
+    } finally {
+      unlinkSync(publicDir);
+      renameSync(moved,publicDir);
+    }
+    for (const path of [join(root,'Build/game.wasm'),join(repo,'campaign-unity/Unity/Assets/model.cs'),
+      join(repo,'campaign-unity/docs/last-stand-web/receipt-sanitized.json')]){
+      const original=readFileSync(path);
+      writeFileSync(path,Buffer.concat([original,Buffer.from('changed')]));
+      assert.notEqual(call().status,0);
+      assert.deepEqual(readFileSync(index),oldIndex);
+      assert.deepEqual(readFileSync(manifest),oldManifest);
+      writeFileSync(path,original);
+    }
+    const run=call('pack.render_web_entry = lambda *args: sys.exit("used the cached renderer")');
+    assert.equal(run.status,0,run.stderr);
+    assert.match(readFileSync(index,'utf8'),/singedterra_campaign_state/);
+    const fresh=JSON.parse(readFileSync(manifest));
+    assert.deepEqual(fresh.files,files);
+    assert.deepEqual(fresh.source,JSON.parse(oldManifest).source);
+    assert.doesNotThrow(()=>verifyLastStandPayload(root,repo));
+    // Simulate an interruption between the two atomic replacements.
+    writeFileSync(manifest,oldManifest);
+    assert.equal(call().status,0);
+    assert.deepEqual(JSON.parse(readFileSync(manifest)),fresh);
   } finally {rmSync(repo,{recursive:true,force:true});}
 });

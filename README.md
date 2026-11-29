@@ -166,6 +166,7 @@ backend release checks, and deployment boundaries.
 | Need | Start here |
 |---|---|
 | Learn setup, controls, and the turn loop | [Playing singedTerra](docs/PLAYING.md) |
+| Drive local practice and Last Stand with browser tools | [WebMCP game controls](docs/webmcp.md) |
 | Understand the runtime and trust boundaries | [Architecture](docs/ARCHITECTURE.md) |
 | Set up, test, or deploy | [Development and operations](docs/DEVELOPMENT.md) |
 | Work on the interface or art | [UI system](docs/UI_SYSTEM.md) |

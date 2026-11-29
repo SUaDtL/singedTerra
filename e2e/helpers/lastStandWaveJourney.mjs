@@ -8,6 +8,7 @@ import { LAST_STAND_HELPER_INPUTS, admitJourneyBase, packagedRuntimeSnapshot, as
   assertIdleWaveSave, assertWaveSavePreserved, validateWaveAbandonSave, assertWaveRestoredState, WAVE_FITTINGS } from './lastStandJourney.mjs';
 import { tierJourneyControlGeometry } from './lastStandTierJourney.mjs';
 import { buildWaveOracle } from './lastStandWaveOracle.mjs';
+import { releasePlayerReference } from '../../scripts/ci/lastStandReleaseReference.mjs';
 
 const SAVE_KEY='singedTerra.lastStand.prototype.v1';
 const FITTINGS=WAVE_FITTINGS;
@@ -104,7 +105,8 @@ export async function runLastStandWaveJourney({page,baseURL,testInfo,fitting='re
   for(const name of ['verify-last-stand-source.mjs','verify-last-stand.mjs'])
     execFileSync(process.execPath,[resolve('scripts/assets',name)],{encoding:'utf8'});
   const packaged=packagedRuntimeSnapshot(),inputs=hashWaveJourneyInputs(),oracle=buildWaveOracle(output);
-  const manifest=JSON.parse(readFileSync(resolve('client/public/last-stand/asset-manifest.json'),'utf8'));
+  const {manifest,manifestSha256}=releasePlayerReference();
+  assertServedBytes(await fetchBoundRuntime(base,'asset-manifest.json'),manifestSha256);
   for(const [path,expected]of Object.entries({...manifest.files,'index.html':manifest.wrapperSha256}))
     assertServedBytes(await fetchBoundRuntime(base,path),expected);
   const report={version:1,status:'running',normalSpeed:true,seeded:false,host:process.platform,fitting,

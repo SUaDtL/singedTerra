@@ -210,6 +210,12 @@ jobs:
           E2E_DENY_EXTERNAL_NETWORK: '1'
           LAST_STAND_QUALIFICATION_PROFILE: linux-functional
         run: node node_modules/@playwright/test/cli.js test e2e/last-stand-playable-loop.spec.ts --config=playwright.config.ts --project=desktop-fine --workers=1 --retries=0 --grep "Last Stand earned waves"
+      - name: Last Stand WebMCP scene
+        if: matrix.suite == 'tier'
+        env:
+          VITE_BASE: /singedTerra/
+          E2E_DENY_EXTERNAL_NETWORK: '1'
+        run: node node_modules/@playwright/test/cli.js test e2e/webmcp.spec.ts --config=playwright.config.ts --project=desktop-fine --workers=1 --retries=0 --output=test-results/webmcp --grep "@last-stand"
       - name: Last Stand shared Campaigns journey
         if: matrix.suite == 'campaigns'
         env:

@@ -448,7 +448,7 @@ function CoachPanel({
       <p>Adjust angle and power to line up your shot. Wind changes each turn and can push your shell sideways. Fire commits your shot and ends your turn.</p>
       <div data-battle-console-portal-actions="">
         <button type="button" onClick={() => dispatch({ type: 'coach-skip' })}>Skip</button>
-        <button ref={enterButton} type="button" onClick={() => dispatch({ type: 'coach-enter' })}>
+        <button ref={enterButton} data-first-salvo-enter="" type="button" onClick={() => dispatch({ type: 'coach-enter' })}>
           Enter battle
         </button>
       </div>

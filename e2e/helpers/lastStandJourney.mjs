@@ -8,9 +8,11 @@ export {bindJourneyConsole} from './lastStandRuntimeObservation.mjs';
 import { captureBackgroundCheckpoint, captureWaveTerminal, observeNaturalTerminal, collectHiddenWaveResult, retainHiddenWaveTerminal, checkProceduralJourneyCues, saveJourneyCannonAudio } from './lastStandJourneyRuntime.mjs';
 export {observeReturnedWave,captureBackgroundCheckpoint,prepareSettlingInteraction,collectWaveResult,captureWaveTerminal,observeNaturalTerminal,collectHiddenWaveResult,retainHiddenWaveTerminal,checkProceduralJourneyCues,saveJourneyCannonAudio} from './lastStandJourneyRuntime.mjs';
 import {createJourneyActions,changeLastStandSetting} from './lastStandJourneyActions.mjs';
+import {releasePlayerReference} from '../../scripts/ci/lastStandReleaseReference.mjs';
 export {createJourneyActions} from './lastStandJourneyActions.mjs';
 export const LAST_STAND_HELPER_INPUTS=Object.freeze(['e2e/helpers/lastStandJourneyActions.mjs','e2e/helpers/lastStandEncounterOracle.mjs',
-  'e2e/helpers/lastStandJourneyHost.mjs','scripts/lib/provenance-hash.mjs',
+  'e2e/helpers/lastStandJourneyHost.mjs','scripts/lib/provenance-hash.mjs','scripts/ci/lastStandReleaseReference.mjs',
+  'scripts/assets/verify-last-stand-source.mjs',
   'e2e/helpers/lastStandJourneyRuntime.mjs',
   'e2e/helpers/lastStandMediaCapture.mjs',
   'e2e/helpers/lastStandNativeDriver.mjs',
@@ -1516,8 +1518,7 @@ export async function runLastStandJourney({ baseURL, chromium, retiredCampaignRe
     buildEncounterOracle(output); // Retain complete historical model parity separately.
     const waveOracle=buildWaveOracle(output);modelOracle=waveOracle.profiles;report.wave_model=waveOracle.binding;
     report.contract='last-stand-waves/v2';
-    const manifestPath=join(ROOT,'client/public/last-stand/asset-manifest.json');
-    const manifest=JSON.parse(readFileSync(manifestPath,'utf8'));
+    const {manifest,manifestSha256}=releasePlayerReference(ROOT);
     const receiptPath=join(ROOT,manifest.source.receipt);
     const receipt=JSON.parse(readFileSync(receiptPath,'utf8'));
     check(fileHash(receiptPath)===manifest.source.receiptSha256,'exact sanitized export receipt admitted');
@@ -1528,12 +1529,13 @@ export async function runLastStandJourney({ baseURL, chromium, retiredCampaignRe
     check(receipt.build===manifest.source.build && receipt.sourceAfterSha256===manifest.source.sourceInventorySha256,
       'runtime and current source receipt agree');
     check(Object.keys(manifest.files).length>0 && Object.keys(manifest.files).length===Object.keys(receipt.artifacts).length-1 && Object.entries(receipt.artifacts).filter(([path])=>path!=='index.html').every(([path,sha256])=>manifest.files[path]===sha256),'complete exported public runtime inventory');
-    report.binding={manifest_sha256:fileHash(manifestPath), receipt_sha256:fileHash(receiptPath),
+    report.binding={manifest_sha256:manifestSha256, receipt_sha256:fileHash(receiptPath),
       source_lock_sha256:manifest.source.sourceLockSha256, source_inventory_sha256:receipt.sourceAfterSha256,
       build:receipt.build, sourceHead:receipt.sourceHead, wrapper_sha256:manifest.wrapperSha256,
       current_head:runTool('git',['rev-parse','HEAD'],{cwd:ROOT,encoding:'utf8'}).trim(),
       input_files:Object.fromEntries(LAST_STAND_JOURNEY_INPUTS.map(path=>[path,fileHash(join(ROOT,path))])),
       portable_text_inputs:Object.fromEntries(LAST_STAND_JOURNEY_INPUTS.map(path=>[path,hash(readFileSync(join(ROOT,path),'utf8').replace(/\r\n/g,'\n'))])),served:{}};
+    assertServedBytes(await fetchBoundRuntime(base,'asset-manifest.json'),manifestSha256);
     for (const [path, expected] of Object.entries({...manifest.files,'index.html':manifest.wrapperSha256})) {
       const response=await fetchBoundRuntime(base,path);
       const bytes=response.bytes;
@@ -1917,7 +1919,6 @@ export async function runLastStandJourney({ baseURL, chromium, retiredCampaignRe
     // Loader and wasm faults: real error UI, keyboard Return, and ordinary Retry.
     for(const extension of ['.loader.js','.wasm']){
       scope=extension==='.wasm'?'wasm-fault':'loader-fault';
-      const manifest=JSON.parse(readFileSync(join(ROOT,'client/public/last-stand/asset-manifest.json'),'utf8'));
       const leaf=Object.keys(manifest.files).find(path=>path.endsWith(extension));
       fault=new URL(`last-stand/${leaf}`,base).pathname;
       expectedFaults.push({scope,load:load+1,url:new URL(fault,base).href,resourceType:extension==='.wasm'?'fetch':'script',
@@ -2001,7 +2002,8 @@ export async function runLastStandJourney({ baseURL, chromium, retiredCampaignRe
         report.packaged_after=packagedRuntimeSnapshot();
         assertPackagedRuntimeParity(report.packaged_before,report.packaged_after);
         report.binding??={served:{}};report.binding.served_after={};
-        const manifest=JSON.parse(readFileSync(join(ROOT,'client/public/last-stand/asset-manifest.json'),'utf8'));
+        const {manifest,manifestSha256}=releasePlayerReference(ROOT);
+        assertServedBytes(await fetchBoundRuntime(base,'asset-manifest.json'),manifestSha256);
         for(const [path,expected]of Object.entries({...manifest.files,'index.html':manifest.wrapperSha256})) {
           const response=await fetchBoundRuntime(base,path);assertServedBytes(response,expected);
           report.binding.served_after[path]={sha256:hash(response.bytes),bytes:response.bytes.length};

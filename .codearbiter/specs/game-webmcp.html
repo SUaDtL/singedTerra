@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="light"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'"><meta name="ca-artifact-format" content="codearbiter.artifact/0.1.0"><title>Agent testing through WebMCP · codeArbiter</title><style>
+:root{color-scheme:light;--ink:#172332;--muted:#516173;--line:#d5dde5;--paper:#fff;--soft:#f4f6f9;--accent:#81530b;--nav:#101923;--gold:#efba4a;font:16px/1.6 system-ui,-apple-system,"Segoe UI",sans-serif}*{box-sizing:border-box;min-width:0}html{scroll-behavior:auto;scroll-padding-top:1rem}body{margin:0;background:var(--soft);color:var(--ink);overflow-wrap:anywhere}a{color:#235a86;text-decoration-thickness:.08em;text-underline-offset:.16em}a:focus-visible,summary:focus-visible{outline:3px solid #b36b00;outline-offset:4px}a:hover{text-decoration:underline}.skip{position:absolute;left:1rem;top:-8rem;z-index:5;background:white;padding:1rem}.skip:focus{top:1rem}.layout{display:grid;grid-template-columns:17rem minmax(0,1fr);max-width:112rem;margin:auto}.sidebar{background:var(--nav);color:#dbe4ee;padding:2rem 1.5rem;position:sticky;top:0;height:100vh;overflow:auto}.sidebar img{max-width:100%;height:40px;width:auto;object-fit:contain;object-position:left}.sidebar h2{font-size:.75rem;letter-spacing:.12em;text-transform:uppercase;color:#b3c2d1;margin-top:2rem}.sidebar a{display:block;color:#dbe4ee;padding:.4rem 0;text-decoration:none;font-size:.9rem}.sidebar a:hover{color:var(--gold)}.sidebar p{font-size:.8rem;color:#aebdcc}.sidebar .companion{border-top:1px solid #3a4654;margin-top:1.5rem;padding-top:1.5rem}.main{padding:3rem clamp(1rem,4vw,5rem);max-width:90rem}.hero{padding-bottom:2rem;border-bottom:3px solid #26374a;margin-bottom:2rem}.eyebrow{font-size:.76rem;text-transform:uppercase;letter-spacing:.14em;color:var(--muted);font-weight:700}.status{display:inline-block;font-size:.77rem;font-weight:700;background:#ece6db;color:#624513;padding:.3rem .65rem;border:1px solid #cec2ae;border-radius:.3rem}.hero h1{font-size:clamp(2rem,4vw,3.4rem);line-height:1.15;letter-spacing:-.035em;margin:1.2rem 0}.deck{font-size:1.1rem;max-width:75ch}.meta{display:flex;gap:.6rem 1.2rem;flex-wrap:wrap;font-size:.8rem;color:var(--muted)}h2{font-size:1.6rem;line-height:1.3}h3{font-size:1.15rem;line-height:1.35}.group{margin:2.5rem 0}.group>h2{padding-bottom:.65rem;border-bottom:1px solid var(--line)}.record{padding:1.5rem;background:var(--paper);border:1px solid var(--line);border-radius:.5rem;margin:1rem 0;box-shadow:0 1px 2px #17233205}.record .record{box-shadow:none;background:var(--soft);padding:1rem}.record-head{display:flex;gap:.65rem;align-items:baseline;flex-wrap:wrap;margin-bottom:.85rem}.record-head h3{margin:0;flex:1 1 20rem}.id{font:700 .78rem/1.5 ui-monospace,Consolas,monospace;color:#654f28;text-decoration:none;background:#f1ece0;border-radius:.2rem;padding:.15rem .4rem}.kind,.badge{font-size:.73rem;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}.retired{border-style:dashed;background:#f7f7f7}.field{margin:.9rem 0}.label{display:block;font-size:.76rem;letter-spacing:.06em;text-transform:uppercase;font-weight:700;color:var(--muted);margin-bottom:.25rem}.field p{margin:.2rem 0;white-space:pre-wrap}.missing{font-size:.9rem;color:#765810;font-style:italic}.items{padding-left:1.4rem;margin:.4rem 0}.items li{margin:.4rem 0}.fields{border-left:2px solid var(--line);padding-left:1rem}.table-wrap{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:.3rem;margin:1rem 0}table{border-collapse:collapse;width:100%;font-size:.9rem;table-layout:fixed}th,td{padding:.7rem .8rem;text-align:left;vertical-align:top;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{background:#e9eef3;font-weight:700}tr:last-child td{border:0}pre{padding:1rem;background:#edf1f5;border:1px solid var(--line);border-radius:.3rem;white-space:pre-wrap;overflow-wrap:anywhere;font:.84rem/1.6 ui-monospace,Consolas,monospace}code{font-family:ui-monospace,Consolas,monospace}.refs{font-size:.82rem;display:flex;gap:.6rem;flex-wrap:wrap}.block{margin:.8rem 0}.block p{white-space:pre-wrap}.notice{border-left:4px solid #a37825;padding:.8rem 1rem;background:#f4eddc}.footer{font-size:.8rem;color:var(--muted);border-top:1px solid var(--line);padding-top:1rem;margin-top:3rem}.digest{font: .75rem/1.6 ui-monospace,Consolas,monospace;word-break:break-all}details{border:1px solid var(--line);border-radius:.3rem;padding:.7rem 1rem}summary{cursor:pointer;font-weight:600}.back{font-size:.8rem;float:right;margin-left:1rem}.record:target{outline:3px solid #b5812a;outline-offset:3px}@media(max-width:850px){.layout{display:block}.sidebar{position:relative;height:auto;padding:1.2rem 1rem}.sidebar nav{display:flex;flex-wrap:wrap;gap:.1rem 1rem}.sidebar nav a{padding:.2rem 0}.sidebar h2,.sidebar .identity{display:none}.sidebar .companion{margin-top:.7rem;padding-top:.7rem}.main{padding:1.5rem 1rem}.record{padding:1rem}.hero h1{font-size:2rem}table{font-size:.82rem}.record-head h3{flex-basis:100%}}@media print{.layout{display:block}.sidebar,.skip,.back{display:none}.main{max-width:none;padding:0}.record{box-shadow:none;break-inside:avoid;border-color:#888}.record .record{break-inside:auto}.hero h1{font-size:26pt}.group{break-before:auto}.group>h2{break-after:avoid}a{color:inherit}.table-wrap{overflow:visible}body{font-size:10pt;background:white}pre{white-space:pre-wrap}details{display:block}.footer{font-size:8pt}}
+</style></head><body><a class="skip" href="#main-content">Skip to document</a><div class="layout"><aside class="sidebar"><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMjgiIHdpZHRoPSIxNjAiIGhlaWdodD0iMjgiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iY29kZUFyYml0ZXIiPgogIDx0aXRsZT5jb2RlQXJiaXRlcjwvdGl0bGU+CiAgPGRlc2M+QW4gdW5wcm92ZW4gY29tbWl0IGNyb3NzZXMgYSBnb3Zlcm5lZCBnYXRlIGFuZCBsZWF2ZXMgYXMgYSBwcm92ZW4gZGVjaXNpb24uPC9kZXNjPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjYS1nYXRlLWdvbGQiIHgxPSI2IiB5MT0iNCIgeDI9IjI2IiB5Mj0iMjMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2YzYzk1OCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODk5MjAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgoKICA8ZyBhcmlhLWhpZGRlbj0idHJ1ZSI+CiAgICA8cGF0aAogICAgICBkYXRhLWJyYW5kLWVsZW1lbnQ9ImNvbW1pdC1saW5lIgogICAgICBkPSJNMiAyMGgyNCIKICAgICAgZmlsbD0ibm9uZSIKICAgICAgc3Ryb2tlPSIjNDY1NTY1IgogICAgICBzdHJva2Utd2lkdGg9IjEuNSIKICAgICAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogICAgLz4KICAgIDxjaXJjbGUKICAgICAgZGF0YS1icmFuZC1lbGVtZW50PSJ1bnByb3Zlbi1ub2RlIgogICAgICBjeD0iNCIKICAgICAgY3k9IjIwIgogICAgICByPSIyIgogICAgICBmaWxsPSIjMDkwZDEyIgogICAgICBzdHJva2U9IiM3ZjhkOWQiCiAgICAgIHN0cm9rZS13aWR0aD0iMS4zIgogICAgLz4KICAgIDxnCiAgICAgIGRhdGEtYnJhbmQtZWxlbWVudD0iZ2F0ZS1wb3N0cyIKICAgICAgZmlsbD0ibm9uZSIKICAgICAgc3Ryb2tlPSJ1cmwoI2NhLWdhdGUtZ29sZCkiCiAgICAgIHN0cm9rZS13aWR0aD0iMi4xNSIKICAgICAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogICAgPgogICAgICA8cGF0aCBkPSJNMTEgMTB2MTIiLz4KICAgICAgPHBhdGggZD0iTTE3IDEwdjEyIi8+CiAgICA8L2c+CiAgICA8cmVjdAogICAgICBkYXRhLWJyYW5kLWVsZW1lbnQ9ImdhdGUtYmVhbSIKICAgICAgeD0iNiIKICAgICAgeT0iNyIKICAgICAgd2lkdGg9IjE2IgogICAgICBoZWlnaHQ9IjIuNzUiCiAgICAgIHJ4PSIuNTUiCiAgICAgIGZpbGw9InVybCgjY2EtZ2F0ZS1nb2xkKSIKICAgIC8+CiAgICA8cGF0aAogICAgICBkYXRhLWJyYW5kLWVsZW1lbnQ9InRlcm1pbmFsLWNoZXZyb24iCiAgICAgIGQ9Im0xMS45IDMuNSAyLjEgMyAyLjEtMyIKICAgICAgZmlsbD0ibm9uZSIKICAgICAgc3Ryb2tlPSIjZjNjOTU4IgogICAgICBzdHJva2Utd2lkdGg9IjEuNTUiCiAgICAgIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICAgICAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKICAgIC8+CiAgICA8Y2lyY2xlCiAgICAgIGRhdGEtYnJhbmQtZWxlbWVudD0icHJvdmVuLW5vZGUiCiAgICAgIGN4PSIyNCIKICAgICAgY3k9IjIwIgogICAgICByPSIyLjU1IgogICAgICBmaWxsPSIjZTVhZDJjIgogICAgLz4KICA8L2c+CgogIDx0ZXh0CiAgICB4PSIzNCIKICAgIHk9IjIwLjc1IgogICAgZm9udC1mYW1pbHk9IidNYW5yb3BlIFZhcmlhYmxlJywgJ1NlZ29lIFVJIFZhcmlhYmxlJywgJ1NlZ29lIFVJJywgc2Fucy1zZXJpZiIKICAgIGZvbnQtc2l6ZT0iMTYiCiAgICBsZXR0ZXItc3BhY2luZz0iLS4yNSIKICA+CiAgICA8dHNwYW4gZmlsbD0iI2U3ZWRmNCIgZm9udC13ZWlnaHQ9IjQzMCI+Y29kZTwvdHNwYW4+PHRzcGFuIGZpbGw9IiNlNmFkMmMiIGZvbnQtd2VpZ2h0PSI3NTAiPkFyYml0ZXI8L3RzcGFuPgogIDwvdGV4dD4KPC9zdmc+Cg==" alt="codeArbiter"><p class="identity">SPEC-GAME-WEBMCP</p><h2>In this document</h2><nav aria-label="Document sections"><a href="#group-intent">Intent</a><a href="#group-scope">Scope</a><a href="#group-non_goals">Non goals</a><a href="#group-approach">Approach</a><a href="#group-constraints">Constraints</a><a href="#group-decisions">Decisions</a><a href="#group-criteria">Criteria</a><a href="#group-open_decisions">Open decisions</a><a href="#group-sections">Sections</a><a href="#group-sources">Sources</a><a href="#group-baseline">Baseline</a><a href="#group-retired_symbols">Retired symbols</a></nav><a class="companion" href="../plans/game-webmcp.html">Open companion implementation plan</a><p>Generated from the embedded model. Edit through the artifact engine, not the HTML view.</p></aside><main class="main" id="main-content"><header class="hero"><p class="eyebrow">codeArbiter / spec</p><span class="status">DRAFT · progress and verification tracked separately</span><h1>Agent testing through WebMCP</h1><p class="deck">Expose a small native WebMCP interface for browser agents to inspect the game and exercise ordinary local play.</p><div class="meta"><span>SPEC-GAME-WEBMCP</span><span>Revision 4 · schema 0.3.2</span><span>21 addressable records</span></div></header><section class="group" id="group-intent"><a class="back" href="#main-content">Top</a><h2>Intent</h2>
+<!-- CA:BEGIN:INT-GAME -->
+<article class="record" id="INT-GAME" data-ca-symbol="INT-GAME" data-ca-kind="intent"><div class="record-head"><a class="id" href="#INT-GAME">INT-GAME</a><h3>Intent</h3></div><div class="field"><span class="label">Caller</span>Game testing agent</div><div class="field"><span class="label">Outcome</span>Expose a small native WebMCP interface for browser agents to inspect the game and exercise ordinary local play.</div><div class="field"><span class="label">Problem</span>Canvas and responsive layouts make a local gameplay journey difficult to drive from an agent.</div></article>
+<!-- CA:END:INT-GAME -->
+</section><section class="group" id="group-scope"><a class="back" href="#main-content">Top</a><h2>Scope</h2>
+<!-- CA:BEGIN:SCOPE-LOCAL -->
+<article class="record" id="SCOPE-LOCAL" data-ca-symbol="SCOPE-LOCAL" data-ca-kind="scope"><div class="record-head"><a class="id" href="#SCOPE-LOCAL">SCOPE-LOCAL</a><h3>Scope</h3></div><div class="field"><span class="label">Statement</span>Native browser discovery, bounded observation, local artillery controls and campaign web shell.</div></article>
+<!-- CA:END:SCOPE-LOCAL -->
+</section><section class="group" id="group-non_goals"><a class="back" href="#main-content">Top</a><h2>Non goals</h2>
+<!-- CA:BEGIN:NG-REMOTE -->
+<article class="record" id="NG-REMOTE" data-ca-symbol="NG-REMOTE" data-ca-kind="non_goals"><div class="record-head"><a class="id" href="#NG-REMOTE">NG-REMOTE</a><h3>Non goals</h3></div><div class="field"><span class="label">Statement</span>Account changes, multiplayer, verified submissions and direct save or Unity simulation manipulation.</div></article>
+<!-- CA:END:NG-REMOTE -->
+</section><section class="group" id="group-approach"><a class="back" href="#main-content">Top</a><h2>Approach</h2>
+<!-- CA:BEGIN:APP-GAME -->
+<article class="record" id="APP-GAME" data-ca-symbol="APP-GAME" data-ca-kind="approach"><div class="record-head"><a class="id" href="#APP-GAME">APP-GAME</a><h3>Approach</h3></div><div class="field"><span class="label">Binding decision refs</span><ul class="items"><li><a href="#DEC-OWNERS">DEC-OWNERS</a></li></ul></div><div class="field"><span class="label">Choice</span>Register explicitly scoped document.modelContext tools over existing player controls and the maintained Unity web wrapper.</div><div class="field"><span class="label">Tradeoff</span>Typed local actions and a bounded snapshot give stable tests across renderers while Unity retains progression and input ownership.</div></article>
+<!-- CA:END:APP-GAME -->
+</section><section class="group" id="group-constraints"><a class="back" href="#main-content">Top</a><h2>Constraints</h2><span class="missing">None recorded</span></section><section class="group" id="group-decisions"><a class="back" href="#main-content">Top</a><h2>Decisions</h2>
+<!-- CA:BEGIN:DEC-OWNERS -->
+<article class="record" id="DEC-OWNERS" data-ca-symbol="DEC-OWNERS" data-ca-kind="decisions"><div class="record-head"><a class="id" href="#DEC-OWNERS">DEC-OWNERS</a><h3>Input ownership</h3></div><div class="field"><span class="label">Authority</span>inherited</div><div class="field"><span class="label">Choice</span>Route through existing player control owners.</div><div class="field"><span class="label">Rationale</span>Local UI, modal, engine and campaign ownership rules must be shared by human and agent input.</div><div class="field"><span class="label">Source ref</span><span class="missing">Not yet supplied</span></div></article>
+<!-- CA:END:DEC-OWNERS -->
+</section><section class="group" id="group-criteria"><a class="back" href="#main-content">Top</a><h2>Criteria</h2>
+<!-- CA:BEGIN:AC-DISCOVER -->
+<article class="record" id="AC-DISCOVER" data-ca-symbol="AC-DISCOVER" data-ca-kind="criteria"><div class="record-head"><a class="id" href="#AC-DISCOVER">AC-DISCOVER</a><h3>Discover native game tools</h3><span class="badge">must</span></div><div class="field"><span class="label">Applicability</span><div class="fields"><div class="field"><span class="label">Mode</span>unconditional</div><div class="field"><span class="label">Rationale</span>Required by the local agent testing interface.</div></div></div><div class="field"><span class="label">Guarantees</span><ul class="items"><li>In a supporting browser an agent can discover the named state and action tools and read a bounded player-visible snapshot. An unsupported browser can still play.</li></ul></div><div class="field"><span class="label">Intent refs</span><ul class="items"><li><a href="#SCOPE-LOCAL">SCOPE-LOCAL</a></li></ul></div><div class="field"><span class="label">Kind</span>behavior</div><div class="field"><span class="label">Scenarios</span>
+<!-- CA:BEGIN:SC-DISCOVER -->
+<article class="record" id="SC-DISCOVER" data-ca-symbol="SC-DISCOVER" data-ca-kind="scenarios"><div class="record-head"><a class="id" href="#SC-DISCOVER">SC-DISCOVER</a><h3>Scenarios</h3></div><div class="field"><span class="label">Given</span>The production client is loaded in the selected browser configuration.</div><div class="field"><span class="label">Then</span>Registry reports both tool definitions and ordinary controls work in a browser without the API.</div><div class="field"><span class="label">When</span>The corresponding player or browser agent action is attempted.</div></article>
+<!-- CA:END:SC-DISCOVER -->
+</div><div class="field"><span class="label">Statement</span>In a supporting browser an agent can discover the named state and action tools and read a bounded player-visible snapshot. An unsupported browser can still play.</div><div class="field"><span class="label">Trigger</span>Discover native game tools</div><div class="field"><span class="label">Verification</span>
+<!-- CA:BEGIN:VERIFY-DISCOVER -->
+<article class="record" id="VERIFY-DISCOVER" data-ca-symbol="VERIFY-DISCOVER" data-ca-kind="verification"><div class="record-head"><a class="id" href="#VERIFY-DISCOVER">VERIFY-DISCOVER</a><h3>Verification</h3></div><div class="field"><span class="label">Evidence state</span>planned</div><div class="field"><span class="label">Method</span>automated</div><div class="field"><span class="label">Negative control</span>Try unavailable or invalid input and verify normal player controls still work.</div><div class="field"><span class="label">Oracle</span>Registry reports both tool definitions and ordinary controls work in a browser without the API.</div><div class="field"><span class="label">Planned target</span>Native Chromium game journey</div></article>
+<!-- CA:END:VERIFY-DISCOVER -->
+</div></article>
+<!-- CA:END:AC-DISCOVER -->
+
+<!-- CA:BEGIN:AC-PRACTICE -->
+<article class="record" id="AC-PRACTICE" data-ca-symbol="AC-PRACTICE" data-ca-kind="criteria"><div class="record-head"><a class="id" href="#AC-PRACTICE">AC-PRACTICE</a><h3>Play a local practice turn</h3><span class="badge">must</span></div><div class="field"><span class="label">Applicability</span><div class="fields"><div class="field"><span class="label">Mode</span>unconditional</div><div class="field"><span class="label">Rationale</span>Required by the local agent testing interface.</div></div></div><div class="field"><span class="label">Guarantees</span><ul class="items"><li>The agent can enter the ordinary local quick duel from a fresh page, change ballistics, fire and observe a real phase or turn transition using the same controls as a player.</li></ul></div><div class="field"><span class="label">Intent refs</span><ul class="items"><li><a href="#SCOPE-LOCAL">SCOPE-LOCAL</a></li></ul></div><div class="field"><span class="label">Kind</span>behavior</div><div class="field"><span class="label">Scenarios</span>
+<!-- CA:BEGIN:SC-PRACTICE -->
+<article class="record" id="SC-PRACTICE" data-ca-symbol="SC-PRACTICE" data-ca-kind="scenarios"><div class="record-head"><a class="id" href="#SC-PRACTICE">SC-PRACTICE</a><h3>Scenarios</h3></div><div class="field"><span class="label">Given</span>The production client is loaded in the selected browser configuration.</div><div class="field"><span class="label">Then</span>The displayed angle or power changes and firing leaves the human decision phase.</div><div class="field"><span class="label">When</span>The corresponding player or browser agent action is attempted.</div></article>
+<!-- CA:END:SC-PRACTICE -->
+</div><div class="field"><span class="label">Statement</span>The agent can enter the ordinary local quick duel from a fresh page, change ballistics, fire and observe a real phase or turn transition using the same controls as a player.</div><div class="field"><span class="label">Trigger</span>Play a local practice turn</div><div class="field"><span class="label">Verification</span>
+<!-- CA:BEGIN:VERIFY-PRACTICE -->
+<article class="record" id="VERIFY-PRACTICE" data-ca-symbol="VERIFY-PRACTICE" data-ca-kind="verification"><div class="record-head"><a class="id" href="#VERIFY-PRACTICE">VERIFY-PRACTICE</a><h3>Verification</h3></div><div class="field"><span class="label">Evidence state</span>planned</div><div class="field"><span class="label">Method</span>automated</div><div class="field"><span class="label">Negative control</span>Try unavailable or invalid input and verify normal player controls still work.</div><div class="field"><span class="label">Oracle</span>The displayed angle or power changes and firing leaves the human decision phase.</div><div class="field"><span class="label">Planned target</span>Native Chromium game journey</div></article>
+<!-- CA:END:VERIFY-PRACTICE -->
+</div></article>
+<!-- CA:END:AC-PRACTICE -->
+
+<!-- CA:BEGIN:AC-GATES -->
+<article class="record" id="AC-GATES" data-ca-symbol="AC-GATES" data-ca-kind="criteria"><div class="record-head"><a class="id" href="#AC-GATES">AC-GATES</a><h3>Honor game ownership</h3><span class="badge">must</span></div><div class="field"><span class="label">Applicability</span><div class="fields"><div class="field"><span class="label">Mode</span>unconditional</div><div class="field"><span class="label">Rationale</span>Required by the local agent testing interface.</div></div></div><div class="field"><span class="label">Guarantees</span><ul class="items"><li>Validate the request against the controls available at invocation. Reject malformed input, covered controls, out-of-scope matches and unavailable actions without forwarding input. Tool-launched skirmishes and their rematches never report account progression. Manual duels retain their existing reporting.</li></ul></div><div class="field"><span class="label">Intent refs</span><ul class="items"><li><a href="#SCOPE-LOCAL">SCOPE-LOCAL</a></li></ul></div><div class="field"><span class="label">Kind</span>behavior</div><div class="field"><span class="label">Scenarios</span>
+<!-- CA:BEGIN:SC-GATES -->
+<article class="record" id="SC-GATES" data-ca-symbol="SC-GATES" data-ca-kind="scenarios"><div class="record-head"><a class="id" href="#SC-GATES">SC-GATES</a><h3>Scenarios</h3></div><div class="field"><span class="label">Given</span>The production client is loaded in the selected browser configuration.</div><div class="field"><span class="label">Then</span>A rejected request leaves the visible scene, controls and match state intact.</div><div class="field"><span class="label">When</span>The corresponding player or browser agent action is attempted.</div></article>
+<!-- CA:END:SC-GATES -->
+</div><div class="field"><span class="label">Statement</span>Validate the request against the controls available at invocation. Reject malformed input, covered controls, out-of-scope matches and unavailable actions without forwarding input. Tool-launched skirmishes and their rematches never report account progression. Manual duels retain their existing reporting.</div><div class="field"><span class="label">Trigger</span>Honor game ownership</div><div class="field"><span class="label">Verification</span>
+<!-- CA:BEGIN:VERIFY-GATES -->
+<article class="record" id="VERIFY-GATES" data-ca-symbol="VERIFY-GATES" data-ca-kind="verification"><div class="record-head"><a class="id" href="#VERIFY-GATES">VERIFY-GATES</a><h3>Verification</h3></div><div class="field"><span class="label">Evidence state</span>planned</div><div class="field"><span class="label">Method</span>automated</div><div class="field"><span class="label">Negative control</span>Attempt a shot during a modal and a network duel. Finish both a tool-launched skirmish and a manual skirmish in a signed-in session.</div><div class="field"><span class="label">Oracle</span>A denied action leaves the screen unchanged. Only a manually launched duel can report a signed-in result.</div><div class="field"><span class="label">Planned target</span>Native Chromium match ownership and production bootstrap tests</div></article>
+<!-- CA:END:VERIFY-GATES -->
+</div></article>
+<!-- CA:END:AC-GATES -->
+
+<!-- CA:BEGIN:AC-CAMPAIGN -->
+<article class="record" id="AC-CAMPAIGN" data-ca-symbol="AC-CAMPAIGN" data-ca-kind="criteria"><div class="record-head"><a class="id" href="#AC-CAMPAIGN">AC-CAMPAIGN</a><h3>Use the Last Stand entry and shell</h3><span class="badge">must</span></div><div class="field"><span class="label">Applicability</span><div class="fields"><div class="field"><span class="label">Mode</span>unconditional</div><div class="field"><span class="label">Rationale</span>Required by the local agent testing interface.</div></div></div><div class="field"><span class="label">Guarantees</span><ul class="items"><li>Agents can reach the campaign, observe its web player loading or ready state and use its existing keyboard navigation and return path under Unity ownership.</li></ul></div><div class="field"><span class="label">Intent refs</span><ul class="items"><li><a href="#SCOPE-LOCAL">SCOPE-LOCAL</a></li></ul></div><div class="field"><span class="label">Kind</span>behavior</div><div class="field"><span class="label">Scenarios</span>
+<!-- CA:BEGIN:SC-CAMPAIGN -->
+<article class="record" id="SC-CAMPAIGN" data-ca-symbol="SC-CAMPAIGN" data-ca-kind="scenarios"><div class="record-head"><a class="id" href="#SC-CAMPAIGN">SC-CAMPAIGN</a><h3>Scenarios</h3></div><div class="field"><span class="label">Given</span>The production client is loaded in the selected browser configuration.</div><div class="field"><span class="label">Then</span>The shell reports genuine loading or ready state and delegates permitted interaction to existing controls.</div><div class="field"><span class="label">When</span>The corresponding player or browser agent action is attempted.</div></article>
+<!-- CA:END:SC-CAMPAIGN -->
+</div><div class="field"><span class="label">Statement</span>Agents can reach the campaign, observe its web player loading or ready state and use its existing keyboard navigation and return path under Unity ownership.</div><div class="field"><span class="label">Trigger</span>Use the Last Stand entry and shell</div><div class="field"><span class="label">Verification</span>
+<!-- CA:BEGIN:VERIFY-CAMPAIGN -->
+<article class="record" id="VERIFY-CAMPAIGN" data-ca-symbol="VERIFY-CAMPAIGN" data-ca-kind="verification"><div class="record-head"><a class="id" href="#VERIFY-CAMPAIGN">VERIFY-CAMPAIGN</a><h3>Verification</h3></div><div class="field"><span class="label">Evidence state</span>planned</div><div class="field"><span class="label">Method</span>automated</div><div class="field"><span class="label">Negative control</span>Try unavailable or invalid input and verify normal player controls still work.</div><div class="field"><span class="label">Oracle</span>The shell reports genuine loading or ready state and delegates permitted interaction to existing controls.</div><div class="field"><span class="label">Planned target</span>Native Chromium game journey</div></article>
+<!-- CA:END:VERIFY-CAMPAIGN -->
+</div></article>
+<!-- CA:END:AC-CAMPAIGN -->
+
+<!-- CA:BEGIN:AC-BROWSER -->
+<article class="record" id="AC-BROWSER" data-ca-symbol="AC-BROWSER" data-ca-kind="criteria"><div class="record-head"><a class="id" href="#AC-BROWSER">AC-BROWSER</a><h3>Reproduce the player journey</h3><span class="badge">must</span></div><div class="field"><span class="label">Applicability</span><div class="fields"><div class="field"><span class="label">Mode</span>unconditional</div><div class="field"><span class="label">Rationale</span>Required by the local agent testing interface.</div></div></div><div class="field"><span class="label">Guarantees</span><ul class="items"><li>An executable browser test and concise instructions demonstrate native discovery and tool invocation against the production web client.</li></ul></div><div class="field"><span class="label">Intent refs</span><ul class="items"><li><a href="#SCOPE-LOCAL">SCOPE-LOCAL</a></li></ul></div><div class="field"><span class="label">Kind</span>behavior</div><div class="field"><span class="label">Scenarios</span>
+<!-- CA:BEGIN:SC-BROWSER -->
+<article class="record" id="SC-BROWSER" data-ca-symbol="SC-BROWSER" data-ca-kind="scenarios"><div class="record-head"><a class="id" href="#SC-BROWSER">SC-BROWSER</a><h3>Scenarios</h3></div><div class="field"><span class="label">Given</span>The production client is loaded in the selected browser configuration.</div><div class="field"><span class="label">Then</span>Production-bundle native WebMCP tool calls return observed game state.</div><div class="field"><span class="label">When</span>The corresponding player or browser agent action is attempted.</div></article>
+<!-- CA:END:SC-BROWSER -->
+</div><div class="field"><span class="label">Statement</span>An executable browser test and concise instructions demonstrate native discovery and tool invocation against the production web client.</div><div class="field"><span class="label">Trigger</span>Reproduce the player journey</div><div class="field"><span class="label">Verification</span>
+<!-- CA:BEGIN:VERIFY-BROWSER -->
+<article class="record" id="VERIFY-BROWSER" data-ca-symbol="VERIFY-BROWSER" data-ca-kind="verification"><div class="record-head"><a class="id" href="#VERIFY-BROWSER">VERIFY-BROWSER</a><h3>Verification</h3></div><div class="field"><span class="label">Evidence state</span>planned</div><div class="field"><span class="label">Method</span>automated</div><div class="field"><span class="label">Negative control</span>Try unavailable or invalid input and verify normal player controls still work.</div><div class="field"><span class="label">Oracle</span>Production-bundle native WebMCP tool calls return observed game state.</div><div class="field"><span class="label">Planned target</span>Native Chromium game journey</div></article>
+<!-- CA:END:VERIFY-BROWSER -->
+</div></article>
+<!-- CA:END:AC-BROWSER -->
+</section><section class="group" id="group-open_decisions"><a class="back" href="#main-content">Top</a><h2>Open decisions</h2><span class="missing">None recorded</span></section><section class="group" id="group-sections"><a class="back" href="#main-content">Top</a><h2>Sections</h2>
+<!-- CA:BEGIN:SEC-SMARTS -->
+<article class="record" id="SEC-SMARTS" data-ca-symbol="SEC-SMARTS" data-ca-kind="sections"><div class="record-head"><a class="id" href="#SEC-SMARTS">SEC-SMARTS</a><h3>SMARTS design rationale</h3></div><div class="field"><span class="label">Blocks</span><div class="block"><p>Use native optional tool registration and the existing input owners. A separate game control engine would drift from player behavior. Browser tests can verify execution through the actual document registry.</p><div class="refs">References: <a href="#DEC-OWNERS">DEC-OWNERS</a> </div></div></div></article>
+<!-- CA:END:SEC-SMARTS -->
+</section><section class="group" id="group-sources"><a class="back" href="#main-content">Top</a><h2>Sources</h2><span class="missing">None recorded</span></section><section class="group" id="group-baseline"><a class="back" href="#main-content">Top</a><h2>Baseline</h2><div class="fields"><div class="field"><span class="label">Commit</span>cb7754acb3150141561fbf8b0a1622b75b149dbc</div><div class="field"><span class="label">Observed date</span>2026-11-29</div><div class="field"><span class="label">Repository</span>SUaDtL/singedTerra</div></div></section><section class="group" id="group-retired_symbols"><a class="back" href="#main-content">Top</a><h2>Retired symbols</h2><span class="missing">None recorded</span></section><section class="group" id="group-governs"><a class="back" href="#main-content">Top</a><h2>Governs</h2><span class="missing">None recorded</span></section><section class="group"><h2>Governance record</h2><p class="notice">Hash consistency establishes content identity, not who approved it. Explicit verification or approval claims require their own evidence; recorded progress does not establish those claims.</p><div class="fields"><div class="field"><span class="label">Approvals</span><span class="missing">None recorded</span></div><div class="field"><span class="label">Review notes</span><span class="missing">None recorded</span></div><div class="field"><span class="label">State</span>draft</div></div></section><footer class="footer"><p>codearbiter-html/0.1.0 · self-contained, static HTML · no runtime network resources</p><p class="digest">Normative SHA-256: 896fa8b7bf237c004a11573c9f10cfaa44a84d1475fda725a38184c3e2095794<br>Model SHA-256: fc8a9c1799b22c8b534d1908219418c3e0455a98f679b3ba8da46b4223d27bfc</p></footer></main></div>
+<script id="ca-artifact-model" type="application/json">
+{
+  "artifact_id": "SPEC-GAME-WEBMCP",
+  "format": "codearbiter.artifact",
+  "format_version": "0.1.0",
+  "governance": {
+    "approvals": [],
+    "review_notes": [],
+    "state": "draft"
+  },
+  "integrity": {
+    "model_sha256": "fc8a9c1799b22c8b534d1908219418c3e0455a98f679b3ba8da46b4223d27bfc",
+    "normative_sha256": "896fa8b7bf237c004a11573c9f10cfaa44a84d1475fda725a38184c3e2095794",
+    "symbol_count": 21
+  },
+  "kind": "spec",
+  "normative": {
+    "approach": {
+      "binding_decision_refs": [
+        "DEC-OWNERS"
+      ],
+      "choice": "Register explicitly scoped document.modelContext tools over existing player controls and the maintained Unity web wrapper.",
+      "id": "APP-GAME",
+      "tradeoff": "Typed local actions and a bounded snapshot give stable tests across renderers while Unity retains progression and input ownership."
+    },
+    "baseline": {
+      "commit": "cb7754acb3150141561fbf8b0a1622b75b149dbc",
+      "observed_date": "2026-11-29",
+      "repository": "SUaDtL/singedTerra"
+    },
+    "constraints": [],
+    "criteria": [
+      {
+        "applicability": {
+          "mode": "unconditional",
+          "rationale": "Required by the local agent testing interface."
+        },
+        "guarantees": [
+          "In a supporting browser an agent can discover the named state and action tools and read a bounded player-visible snapshot. An unsupported browser can still play."
+        ],
+        "id": "AC-DISCOVER",
+        "intent_refs": [
+          "SCOPE-LOCAL"
+        ],
+        "kind": "behavior",
+        "obligation": "must",
+        "scenarios": [
+          {
+            "given": "The production client is loaded in the selected browser configuration.",
+            "id": "SC-DISCOVER",
+            "then": "Registry reports both tool definitions and ordinary controls work in a browser without the API.",
+            "when": "The corresponding player or browser agent action is attempted."
+          }
+        ],
+        "statement": "In a supporting browser an agent can discover the named state and action tools and read a bounded player-visible snapshot. An unsupported browser can still play.",
+        "title": "Discover native game tools",
+        "trigger": "Discover native game tools",
+        "verification": {
+          "evidence_state": "planned",
+          "id": "VERIFY-DISCOVER",
+          "method": "automated",
+          "negative_control": "Try unavailable or invalid input and verify normal player controls still work.",
+          "oracle": "Registry reports both tool definitions and ordinary controls work in a browser without the API.",
+          "planned_target": "Native Chromium game journey"
+        }
+      },
+      {
+        "applicability": {
+          "mode": "unconditional",
+          "rationale": "Required by the local agent testing interface."
+        },
+        "guarantees": [
+          "The agent can enter the ordinary local quick duel from a fresh page, change ballistics, fire and observe a real phase or turn transition using the same controls as a player."
+        ],
+        "id": "AC-PRACTICE",
+        "intent_refs": [
+          "SCOPE-LOCAL"
+        ],
+        "kind": "behavior",
+        "obligation": "must",
+        "scenarios": [
+          {
+            "given": "The production client is loaded in the selected browser configuration.",
+            "id": "SC-PRACTICE",
+            "then": "The displayed angle or power changes and firing leaves the human decision phase.",
+            "when": "The corresponding player or browser agent action is attempted."
+          }
+        ],
+        "statement": "The agent can enter the ordinary local quick duel from a fresh page, change ballistics, fire and observe a real phase or turn transition using the same controls as a player.",
+        "title": "Play a local practice turn",
+        "trigger": "Play a local practice turn",
+        "verification": {
+          "evidence_state": "planned",
+          "id": "VERIFY-PRACTICE",
+          "method": "automated",
+          "negative_control": "Try unavailable or invalid input and verify normal player controls still work.",
+          "oracle": "The displayed angle or power changes and firing leaves the human decision phase.",
+          "planned_target": "Native Chromium game journey"
+        }
+      },
+      {
+        "applicability": {
+          "mode": "unconditional",
+          "rationale": "Required by the local agent testing interface."
+        },
+        "guarantees": [
+          "Validate the request against the controls available at invocation. Reject malformed input, covered controls, out-of-scope matches and unavailable actions without forwarding input. Tool-launched skirmishes and their rematches never report account progression. Manual duels retain their existing reporting."
+        ],
+        "id": "AC-GATES",
+        "intent_refs": [
+          "SCOPE-LOCAL"
+        ],
+        "kind": "behavior",
+        "obligation": "must",
+        "scenarios": [
+          {
+            "given": "The production client is loaded in the selected browser configuration.",
+            "id": "SC-GATES",
+            "then": "A rejected request leaves the visible scene, controls and match state intact.",
+            "when": "The corresponding player or browser agent action is attempted."
+          }
+        ],
+        "statement": "Validate the request against the controls available at invocation. Reject malformed input, covered controls, out-of-scope matches and unavailable actions without forwarding input. Tool-launched skirmishes and their rematches never report account progression. Manual duels retain their existing reporting.",
+        "title": "Honor game ownership",
+        "trigger": "Honor game ownership",
+        "verification": {
+          "evidence_state": "planned",
+          "id": "VERIFY-GATES",
+          "method": "automated",
+          "negative_control": "Attempt a shot during a modal and a network duel. Finish both a tool-launched skirmish and a manual skirmish in a signed-in session.",
+          "oracle": "A denied action leaves the screen unchanged. Only a manually launched duel can report a signed-in result.",
+          "planned_target": "Native Chromium match ownership and production bootstrap tests"
+        }
+      },
+      {
+        "applicability": {
+          "mode": "unconditional",
+          "rationale": "Required by the local agent testing interface."
+        },
+        "guarantees": [
+          "Agents can reach the campaign, observe its web player loading or ready state and use its existing keyboard navigation and return path under Unity ownership."
+        ],
+        "id": "AC-CAMPAIGN",
+        "intent_refs": [
+          "SCOPE-LOCAL"
+        ],
+        "kind": "behavior",
+        "obligation": "must",
+        "scenarios": [
+          {
+            "given": "The production client is loaded in the selected browser configuration.",
+            "id": "SC-CAMPAIGN",
+            "then": "The shell reports genuine loading or ready state and delegates permitted interaction to existing controls.",
+            "when": "The corresponding player or browser agent action is attempted."
+          }
+        ],
+        "statement": "Agents can reach the campaign, observe its web player loading or ready state and use its existing keyboard navigation and return path under Unity ownership.",
+        "title": "Use the Last Stand entry and shell",
+        "trigger": "Use the Last Stand entry and shell",
+        "verification": {
+          "evidence_state": "planned",
+          "id": "VERIFY-CAMPAIGN",
+          "method": "automated",
+          "negative_control": "Try unavailable or invalid input and verify normal player controls still work.",
+          "oracle": "The shell reports genuine loading or ready state and delegates permitted interaction to existing controls.",
+          "planned_target": "Native Chromium game journey"
+        }
+      },
+      {
+        "applicability": {
+          "mode": "unconditional",
+          "rationale": "Required by the local agent testing interface."
+        },
+        "guarantees": [
+          "An executable browser test and concise instructions demonstrate native discovery and tool invocation against the production web client."
+        ],
+        "id": "AC-BROWSER",
+        "intent_refs": [
+          "SCOPE-LOCAL"
+        ],
+        "kind": "behavior",
+        "obligation": "must",
+        "scenarios": [
+          {
+            "given": "The production client is loaded in the selected browser configuration.",
+            "id": "SC-BROWSER",
+            "then": "Production-bundle native WebMCP tool calls return observed game state.",
+            "when": "The corresponding player or browser agent action is attempted."
+          }
+        ],
+        "statement": "An executable browser test and concise instructions demonstrate native discovery and tool invocation against the production web client.",
+        "title": "Reproduce the player journey",
+        "trigger": "Reproduce the player journey",
+        "verification": {
+          "evidence_state": "planned",
+          "id": "VERIFY-BROWSER",
+          "method": "automated",
+          "negative_control": "Try unavailable or invalid input and verify normal player controls still work.",
+          "oracle": "Production-bundle native WebMCP tool calls return observed game state.",
+          "planned_target": "Native Chromium game journey"
+        }
+      }
+    ],
+    "decisions": [
+      {
+        "authority": "inherited",
+        "choice": "Route through existing player control owners.",
+        "id": "DEC-OWNERS",
+        "rationale": "Local UI, modal, engine and campaign ownership rules must be shared by human and agent input.",
+        "source_ref": null,
+        "topic": "Input ownership"
+      }
+    ],
+    "governs": [],
+    "intent": {
+      "caller": "Game testing agent",
+      "id": "INT-GAME",
+      "outcome": "Expose a small native WebMCP interface for browser agents to inspect the game and exercise ordinary local play.",
+      "problem": "Canvas and responsive layouts make a local gameplay journey difficult to drive from an agent."
+    },
+    "non_goals": [
+      {
+        "id": "NG-REMOTE",
+        "statement": "Account changes, multiplayer, verified submissions and direct save or Unity simulation manipulation."
+      }
+    ],
+    "open_decisions": [],
+    "retired_symbols": [],
+    "scope": [
+      {
+        "id": "SCOPE-LOCAL",
+        "statement": "Native browser discovery, bounded observation, local artillery controls and campaign web shell."
+      }
+    ],
+    "sections": [
+      {
+        "blocks": [
+          {
+            "refs": [
+              "DEC-OWNERS"
+            ],
+            "text": "Use native optional tool registration and the existing input owners. A separate game control engine would drift from player behavior. Browser tests can verify execution through the actual document registry.",
+            "type": "paragraph"
+          }
+        ],
+        "id": "SEC-SMARTS",
+        "title": "SMARTS design rationale"
+      }
+    ],
+    "sources": [],
+    "summary": "Expose a small native WebMCP interface for browser agents to inspect the game and exercise ordinary local play.",
+    "title": "Agent testing through WebMCP"
+  },
+  "presentation": {
+    "brand_name": "codeArbiter",
+    "companion_path": "../plans/game-webmcp.html",
+    "logo_data_uri": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAxNjAgMjgiIHdpZHRoPSIxNjAiIGhlaWdodD0iMjgiIHJvbGU9ImltZyIgYXJpYS1sYWJlbD0iY29kZUFyYml0ZXIiPgogIDx0aXRsZT5jb2RlQXJiaXRlcjwvdGl0bGU+CiAgPGRlc2M+QW4gdW5wcm92ZW4gY29tbWl0IGNyb3NzZXMgYSBnb3Zlcm5lZCBnYXRlIGFuZCBsZWF2ZXMgYXMgYSBwcm92ZW4gZGVjaXNpb24uPC9kZXNjPgogIDxkZWZzPgogICAgPGxpbmVhckdyYWRpZW50IGlkPSJjYS1nYXRlLWdvbGQiIHgxPSI2IiB5MT0iNCIgeDI9IjI2IiB5Mj0iMjMiIGdyYWRpZW50VW5pdHM9InVzZXJTcGFjZU9uVXNlIj4KICAgICAgPHN0b3Agc3RvcC1jb2xvcj0iI2YzYzk1OCIvPgogICAgICA8c3RvcCBvZmZzZXQ9IjEiIHN0b3AtY29sb3I9IiNkODk5MjAiLz4KICAgIDwvbGluZWFyR3JhZGllbnQ+CiAgPC9kZWZzPgoKICA8ZyBhcmlhLWhpZGRlbj0idHJ1ZSI+CiAgICA8cGF0aAogICAgICBkYXRhLWJyYW5kLWVsZW1lbnQ9ImNvbW1pdC1saW5lIgogICAgICBkPSJNMiAyMGgyNCIKICAgICAgZmlsbD0ibm9uZSIKICAgICAgc3Ryb2tlPSIjNDY1NTY1IgogICAgICBzdHJva2Utd2lkdGg9IjEuNSIKICAgICAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogICAgLz4KICAgIDxjaXJjbGUKICAgICAgZGF0YS1icmFuZC1lbGVtZW50PSJ1bnByb3Zlbi1ub2RlIgogICAgICBjeD0iNCIKICAgICAgY3k9IjIwIgogICAgICByPSIyIgogICAgICBmaWxsPSIjMDkwZDEyIgogICAgICBzdHJva2U9IiM3ZjhkOWQiCiAgICAgIHN0cm9rZS13aWR0aD0iMS4zIgogICAgLz4KICAgIDxnCiAgICAgIGRhdGEtYnJhbmQtZWxlbWVudD0iZ2F0ZS1wb3N0cyIKICAgICAgZmlsbD0ibm9uZSIKICAgICAgc3Ryb2tlPSJ1cmwoI2NhLWdhdGUtZ29sZCkiCiAgICAgIHN0cm9rZS13aWR0aD0iMi4xNSIKICAgICAgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIgogICAgPgogICAgICA8cGF0aCBkPSJNMTEgMTB2MTIiLz4KICAgICAgPHBhdGggZD0iTTE3IDEwdjEyIi8+CiAgICA8L2c+CiAgICA8cmVjdAogICAgICBkYXRhLWJyYW5kLWVsZW1lbnQ9ImdhdGUtYmVhbSIKICAgICAgeD0iNiIKICAgICAgeT0iNyIKICAgICAgd2lkdGg9IjE2IgogICAgICBoZWlnaHQ9IjIuNzUiCiAgICAgIHJ4PSIuNTUiCiAgICAgIGZpbGw9InVybCgjY2EtZ2F0ZS1nb2xkKSIKICAgIC8+CiAgICA8cGF0aAogICAgICBkYXRhLWJyYW5kLWVsZW1lbnQ9InRlcm1pbmFsLWNoZXZyb24iCiAgICAgIGQ9Im0xMS45IDMuNSAyLjEgMyAyLjEtMyIKICAgICAgZmlsbD0ibm9uZSIKICAgICAgc3Ryb2tlPSIjZjNjOTU4IgogICAgICBzdHJva2Utd2lkdGg9IjEuNTUiCiAgICAgIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIKICAgICAgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIKICAgIC8+CiAgICA8Y2lyY2xlCiAgICAgIGRhdGEtYnJhbmQtZWxlbWVudD0icHJvdmVuLW5vZGUiCiAgICAgIGN4PSIyNCIKICAgICAgY3k9IjIwIgogICAgICByPSIyLjU1IgogICAgICBmaWxsPSIjZTVhZDJjIgogICAgLz4KICA8L2c+CgogIDx0ZXh0CiAgICB4PSIzNCIKICAgIHk9IjIwLjc1IgogICAgZm9udC1mYW1pbHk9IidNYW5yb3BlIFZhcmlhYmxlJywgJ1NlZ29lIFVJIFZhcmlhYmxlJywgJ1NlZ29lIFVJJywgc2Fucy1zZXJpZiIKICAgIGZvbnQtc2l6ZT0iMTYiCiAgICBsZXR0ZXItc3BhY2luZz0iLS4yNSIKICA+CiAgICA8dHNwYW4gZmlsbD0iI2U3ZWRmNCIgZm9udC13ZWlnaHQ9IjQzMCI+Y29kZTwvdHNwYW4+PHRzcGFuIGZpbGw9IiNlNmFkMmMiIGZvbnQtd2VpZ2h0PSI3NTAiPkFyYml0ZXI8L3RzcGFuPgogIDwvdGV4dD4KPC9zdmc+Cg==",
+    "logo_git_blob": null,
+    "logo_origin": "embedded codeArbiter logo",
+    "renderer": "codearbiter-html/0.1.0",
+    "stylesheet_sha256": "584ac549e16aeccd18359cafd3cbfc49339b11d6bf0cbd07727324d93acc6405"
+  },
+  "revision": 4,
+  "schema_version": "0.3.2",
+  "slug": "game-webmcp"
+}
+</script>
+</body></html>

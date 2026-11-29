@@ -98,6 +98,28 @@ const generalConfig = readFileSync('playwright.config.ts', 'utf8').replace(/\r\n
 const productConfig = readFileSync('playwright.product-completion.config.ts', 'utf8').replace(/\r\n/g, '\n');
 const lobbySpec = readFileSync('e2e/lobby-layout.spec.ts', 'utf8').replace(/\r\n/g, '\n');
 
+test('both historical qualification jobs materialize only the gated rollback SHA from the trusted checkout', () => {
+  assert.ok(pages.includes('pre_webmcp_rollback_sha: ${{ steps.release.outputs.pre_webmcp_rollback_sha }}'));
+  for (const [job, next, after, before] of [
+    ['candidate-test', 'candidate-matrix', 'node scripts/ci/releaseCandidate.mjs verify client/dist', '      - name: Run the selected browser suite'],
+    ['candidate-matrix', 'freshness', '      - name: Download all candidate Campaigns observations', '      - name: Verify complete source-bound candidate matrix'],
+  ]) {
+    const block = pages.split(`\n  ${job}:\n`)[1].split(`\n  ${next}:\n`)[0];
+    const scope = block.split('      - name: Materialize authenticated rollback player sources\n');
+    assert.equal(scope.length, 2);
+    assert.ok(scope[0].includes(after) && scope[1].includes(before));
+    assert.ok(scope[1].startsWith([
+      '        run: node scripts/ci/prepareRollbackSource.mjs',
+      '        env:',
+      "          GH_TOKEN: ${{ github.event_name == 'workflow_dispatch' && github.token || '' }}",
+      '          CANDIDATE_SOURCE_SHA: ${{ needs.gate.outputs.source_sha }}',
+      '          PRE_WEBMCP_ROLLBACK_SHA: ${{ needs.gate.outputs.pre_webmcp_rollback_sha }}',
+      '',
+    ].join('\n')));
+    assert.doesNotMatch(block, /ref: \$\{\{ (?:inputs|needs\.gate\.outputs\.source_sha)/);
+  }
+});
+
 test('release graph gates and tests the exact trusted candidate', () => {
   assert.doesNotThrow(() => assertReleaseWorkflow(ci, pages, generalConfig, productConfig, lobbySpec));
 });

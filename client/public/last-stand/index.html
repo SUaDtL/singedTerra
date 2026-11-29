@@ -35,8 +35,9 @@ canvas{height:calc(100vh - var(--nav-height))}
 <script>
 const canvas=document.querySelector('#unity-canvas');
 const config={dataUrl:'Build/Web-20261112T152213Z-94202e.data',frameworkUrl:'Build/Web-20261112T152213Z-94202e.framework.js',codeUrl:'Build/Web-20261112T152213Z-94202e.wasm',streamingAssetsUrl:'StreamingAssets',companyName:'singedTerra',productName:'Last Stand Prototype',productVersion:'0.1-art01',matchWebGLToCanvasSize:true};
+let campaignPhase='loading';
 config.showBanner=(message,type)=>{console[type==='error'?'error':'warn'](message);if(type==='error')showError(message)};
-function showError(message){console.error('Last Stand load failed',message);document.querySelector('#loading').style.display='grid';document.querySelector('#status').textContent='Scene could not load';document.querySelector('#progress').style.display='none';const e=document.querySelector('#error');e.style.display='block';e.textContent='Last Stand could not start. Check your connection and try again.';document.querySelector('#retry').style.display='inline-flex'}
+function showError(message){campaignPhase='error';console.error('Last Stand load failed',message);document.querySelector('#loading').style.display='grid';document.querySelector('#status').textContent='Scene could not load';document.querySelector('#progress').style.display='none';const e=document.querySelector('#error');e.style.display='block';e.textContent='Last Stand could not start. Check your connection and try again.';document.querySelector('#retry').style.display='inline-flex'}
 // Register before Unity: native Return/Retry keep normal browser activation.
 const wrapperKeyboardControls=[document.querySelector('#last-stand-return'),document.querySelector('#retry')];
 let lastStandInstance;
@@ -54,31 +55,99 @@ function acquireLastStandSave(){
   });
 }
 document.querySelector('#last-stand-return').addEventListener('click',event=>{
-  if(lastStandInstance){event.preventDefault();canvas.focus();lastStandInstance.SendMessage('LastStandBrowserBridge','RequestReturn','');}
+  if(campaignPhase==='ready' && typeof lastStandInstance?.SendMessage==='function'){event.preventDefault();canvas.focus();lastStandInstance.SendMessage('LastStandBrowserBridge','RequestReturn','');}
 });
-function navigateCanvas(direction){if(lastStandInstance&&typeof lastStandInstance.SendMessage==='function')lastStandInstance.SendMessage('LastStandLoopHud','NavigateKeyboard',direction)}
+function navigateCanvas(direction){if(campaignPhase==='ready' && typeof lastStandInstance?.SendMessage==='function')lastStandInstance.SendMessage('LastStandLoopHud','NavigateKeyboard',direction)}
+function campaignFocus(){
+  const active=document.activeElement;
+  if(active===canvas)return 'canvas';
+  if(active===wrapperKeyboardControls[0])return 'return';
+  if(active===wrapperKeyboardControls[1])return 'retry';
+  return 'none';
+}
+function campaignState(){
+  const keyboard=campaignPhase==='ready' && typeof lastStandInstance?.SendMessage==='function';
+  return {surface:'last-stand',phase:campaignPhase,focus:campaignFocus(),availableActions:keyboard?['next','previous','return']:['return']};
+}
+async function registerCampaignTools(){
+  const registry=document.modelContext;
+  if(typeof registry?.registerTool!=='function')return;
+  const registration=new AbortController();
+  const toolOptions={signal:registration.signal};
+  const actions=['next','previous','return'];
+  function objectInput(input){return input!==null && typeof input==='object' && !Array.isArray(input);}
+  try{
+    await registry.registerTool({
+        name:'singedterra_campaign_state',
+        description:'Read Last Stand player loading status and the campaign controls currently available.',
+        annotations:{debugging:true,readOnlyHint:true},
+        inputSchema:{type:'object',properties:{},additionalProperties:false},
+        execute(input){
+          if(!objectInput(input) || Object.keys(input).length!==0)throw new TypeError('Expected an empty object.');
+          return campaignState();
+        }
+      },toolOptions);
+    await registry.registerTool({
+        name:'singedterra_campaign_action',
+        description:'Move keyboard selection to the next or previous Unity control, or request Return to Campaigns through the player.',
+        annotations:{debugging:true},
+        inputSchema:{type:'object',properties:{action:{type:'string',enum:actions}},required:['action'],additionalProperties:false},
+        execute(input){
+          if(!objectInput(input) || Object.keys(input).length!==1 || !Object.hasOwn(input,'action') || !actions.includes(input.action))
+            throw new TypeError('Expected one supported campaign action.');
+          const action=input.action;
+          if(!campaignState().availableActions.includes(action))throw new Error('Campaign control unavailable.');
+          if(action==='return')document.querySelector('#last-stand-return').click();
+          else moveCampaignSelection(action);
+          return campaignState();
+        }
+      },toolOptions);
+  }catch{registration.abort();}
+}
 // A pointer must keep the revealed Unity target stationary between down/up.
 // Focus synchronously before Unity sees down; only this focus event suppresses
 // keyboard entry, so later Tab/programmatic focus retains normal navigation.
 let pointerFocus=false;
+let keyboardEntry='enter-first';
 canvas.addEventListener('pointerdown',()=>{
   pointerFocus=true;
   try{canvas.focus({preventScroll:true})}finally{pointerFocus=false}
 },true);
-canvas.addEventListener('focus',()=>{if(!pointerFocus)navigateCanvas('enter-first')});
+canvas.addEventListener('focus',()=>{if(!pointerFocus)navigateCanvas(keyboardEntry)});
 canvas.addEventListener('blur',()=>navigateCanvas('leave'));
 window.addEventListener('st-last-stand-keyboard-exit',()=>document.querySelector('#last-stand-return').focus());
+function moveCampaignSelection(direction){
+  if(document.activeElement===canvas){navigateCanvas(direction);return;}
+  keyboardEntry=direction==='previous'?'enter-last':'enter-first';
+  try{canvas.focus();}finally{keyboardEntry='enter-first';}
+}
 function keepWrapperKeyboard(event){
   if(wrapperKeyboardControls.includes(event.target)){event.stopImmediatePropagation();return}
   if(event.key==='Tab'&&!event.ctrlKey&&!event.altKey&&!event.metaKey){
     event.stopImmediatePropagation();
-    if(event.target===canvas&&lastStandInstance&&typeof lastStandInstance.SendMessage==='function'){
+    if(event.target===canvas && campaignPhase==='ready' && typeof lastStandInstance?.SendMessage==='function'){
       event.preventDefault();if(event.type==='keydown'&&!event.repeat)navigateCanvas(event.shiftKey?'previous':'next');
     }
   }
 }
 ['keydown','keyup','keypress'].forEach(type=>window.addEventListener(type,keepWrapperKeyboard,true));
+// Optional browser integration must never delay or interrupt the Unity loader.
+registerCampaignTools().catch(()=>{});
+function revealCampaignWhenReady(){
+  if(campaignPhase!=='loading')return;
+  // The exported loader resolves before Unity constructs the HUD. Its browser
+  // bridge sets this flag after the HUD exists, during the scene's initialization.
+  if(lastStandInstance.Module?.lastStandBrowserInitialized!==true){
+    window.requestAnimationFrame(revealCampaignWhenReady);
+    return;
+  }
+  campaignPhase='ready';
+  document.querySelector('#loading').style.display='none';
+  if(document.activeElement===canvas)navigateCanvas('enter-first');
+  else canvas.focus();
+  console.info('ST_WEB_LOADED');
+}
 if(typeof createUnityInstance !== 'function')showError('Unity loader unavailable');
-else acquireLastStandSave().then(()=>createUnityInstance(canvas,config,p=>document.querySelector('#progress').value=p)).then(instance=>{lastStandInstance=instance;document.querySelector('#loading').style.display='none';canvas.focus();console.info('ST_WEB_LOADED')}).catch(showError);
+else acquireLastStandSave().then(()=>createUnityInstance(canvas,config,p=>document.querySelector('#progress').value=p)).then(instance=>{lastStandInstance=instance;revealCampaignWhenReady();}).catch(showError);
 </script>
 </body></html>

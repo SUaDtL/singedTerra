@@ -36,6 +36,7 @@ import { HUD } from './ui/HUD';
 import { Lobby, type LobbyConfig, type LobbyLaunchFocusSnapshot } from './ui/Lobby';
 import { ApplicationLaunchLifecycle, ApplicationSurfaceController } from './ui/ApplicationSurface';
 import { mountOrientationGate } from './ui/OrientationGate';
+import { registerGameTools } from './webmcp/gameTools';
 import { crtCssVars } from './ui/theme';
 import {
   FirstSalvoController,
@@ -438,6 +439,8 @@ function bootstrap(): void {
   let lastInputAimRound: number | null = null;
   // The players the current game was built from (for restart with same roster).
   let currentConfig: LobbyConfig | null = null;
+  const unscoredPractice = new WeakSet<LobbyConfig>();
+  let launchingAgentPractice = false;
   let progressionSignInHandled = false;
   let verifiedController: VerifiedDuelController | null = null;
   let challengeClient: VerifiedChallengeClient | null = null;
@@ -958,7 +961,7 @@ function bootstrap(): void {
           }
         }
         const accountTank = initial?.tanks[0];
-        hotSeatProgression = config.verifiedDeployment || config.verifiedChallenge
+        hotSeatProgression = unscoredPractice.has(config) || config.verifiedDeployment || config.verifiedChallenge
           || (publicSeedChallengeUrl !== null
             && config.publicSeedChallenge?.origin === 'imported-public-challenge')
           ? null
@@ -1520,6 +1523,13 @@ function bootstrap(): void {
   });
 
   const lobby = new Lobby(lobbyRoot, (config: LobbyConfig) => {
+    // The real practice button emits its config synchronously. Bind the exemption
+    // to that match, including its rematches, before asynchronous acquisition.
+    if (launchingAgentPractice && config.mode === 'hotseat' && config.quickOperation
+      && !config.verifiedChallenge && !config.verifiedDeployment
+      && config.publicSeedChallenge?.origin !== 'imported-public-challenge') {
+      unscoredPractice.add(config);
+    }
     return startGame(config);
   });
   function captureLaunchFocus(): LobbyLaunchFocusSnapshot | null {
@@ -1865,6 +1875,25 @@ function bootstrap(): void {
   // window.resize does not always fire for those micro-height changes.
   window.visualViewport?.addEventListener('resize', updateScale);
   updateScale();
+  void registerGameTools(document, {
+    surface: () => applicationSurfaces.state,
+    startPractice: (control) => {
+      launchingAgentPractice = true;
+      try { control.click(); } finally { launchingAgentPractice = false; }
+    },
+    localBattle: () => {
+      if (!currentConfig || !unscoredPractice.has(currentConfig)
+        || !matchSession.pageAuthorityReady) return null;
+      const state = matchSession.client?.getState();
+      const tank = state?.tanks.find(candidate => candidate.id === state.activePlayerId);
+      if (!state || !tank) return null;
+      return {
+        phase: state.phase.toLowerCase().replaceAll('_', '-'), round: state.round, turn: state.turn,
+        actor: tank.ai ? 'cpu' : 'player', angle: Math.round(tank.angle), power: Math.round(tank.power),
+        canAim: directAimAllowed(),
+      };
+    },
+  });
 }
 
 interface SandhogE2EProbe {

@@ -227,6 +227,7 @@ export function createSkirmishCommandView(
     className: 'skirmish-command__primary-action',
   });
   launch.dataset.commandPrimary = '';
+  if (selection.kind === 'operation') launch.dataset.localPracticeLaunch = '';
   launch.addEventListener('click', () => {
     if (disposed) return;
     if (selection.kind === 'imported-challenge') context.onLaunchImportedChallenge();

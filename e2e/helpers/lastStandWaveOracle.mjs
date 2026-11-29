@@ -5,6 +5,7 @@ import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 import { verifyLastStandSource } from '../../scripts/assets/verify-last-stand-source.mjs';
+import { releasePlayerReference } from '../../scripts/ci/lastStandReleaseReference.mjs';
 
 const ROOT=resolve(dirname(fileURLToPath(import.meta.url)),'../..');
 export const WAVE_ORACLE_SOURCES=Object.freeze(['EncounterModel.cs','EncounterBuildcraft.cs','EncounterSkills.cs','Content/LastStandSkillCatalog.cs','EncounterProfile.cs','LastStandTierCatalog.cs',
@@ -97,7 +98,7 @@ export function buildWaveOracle(output,{requireExport=true,maximumTicks=12000,ed
       {mode:'lf-text',sha256:hash},'Wave oracle source differs from the inspected player export');
     exportBinding={build:verified.receipt.build,sourceInventorySha256:verified.manifest.source.sourceInventorySha256,
       receiptSha256:verified.manifest.source.receiptSha256,sourceLockSha256:verified.manifest.source.sourceLockSha256,
-      manifestSha256:fileSha(join(ROOT,'client/public/last-stand/asset-manifest.json'))};
+      manifestSha256:releasePlayerReference(ROOT).manifestSha256};
   }
   assert.ok(['win32','linux'].includes(process.platform),'Supported host compiler required');
   const monoRoot='C:/Program Files/Unity 6000.3.27f2/Editor/Data/MonoBleedingEdge';

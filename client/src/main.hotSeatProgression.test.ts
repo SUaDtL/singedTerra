@@ -5,6 +5,7 @@ import type { HotSeatProgressionReceipt } from './client/hotSeatProgression'
 import type { FieldOrder } from './client/fieldOrder'
 import type { VerifiedDeploymentDescriptor } from './client/verifiedDeployment'
 import type { RematchInfo } from './client/GameClient'
+import type { GameTool } from './webmcp/gameTools'
 import { clearSession, readSession, writeSession } from './lib/sessionDescriptor'
 
 function deferred<T>() {
@@ -2048,6 +2049,63 @@ describe('production hot-seat progression composition', () => {
     const frames = seams.hudFrames.length
     newer.emit(gameState({ winner: 'p2' }))
     expect(seams.hudFrames.length).toBeGreaterThan(frames)
+  })
+
+  it('keeps WebMCP readings and controls inside ordinary local practice across match replacements', async () => {
+    const registered = new Map<string, GameTool>()
+    Object.defineProperty(document, 'modelContext', {
+      configurable: true,
+      value: { async registerTool(tool: GameTool) { registered.set(tool.name, tool) } },
+    })
+    onTestFinished(() => { Reflect.deleteProperty(document, 'modelContext') })
+    const state = liveVerifiedState()
+    state.round = 1
+    const local = fakeClient(state), rematch = fakeClient(state), manual = fakeClient(state)
+    const imported = fakeClient(state), network = fakeClient(state)
+    seams.accountAuthenticated = true
+    seams.clients.push(local, rematch, manual, imported, network)
+    await import('./main')
+    const read = () => registered.get('singedterra_state')!.execute({})
+    const quickOperation = { id: 'crosswind-range', title: 'Crosswind Range', briefing: 'Practice' }
+    const launch = document.createElement('button')
+    launch.dataset.localPracticeLaunch = ''
+    Object.defineProperty(launch, 'checkVisibility', { value: () => true })
+    launch.onclick = () => { void seams.onLobbyReady!({ mode: 'hotseat', players: [], quickOperation }) }
+    document.getElementById('lobby')!.append(launch)
+    registered.get('singedterra_action')!.execute({ action: 'start_practice' })
+    await vi.waitFor(() => expect(read()).toMatchObject({ surface: 'battle', round: 1, actor: 'player' }))
+    local.emit(gameState({ winner: 'p1' }))
+    expect(seams.recorded).toHaveLength(0)
+    seams.onRestart!()
+    await vi.waitFor(() => expect(rematch.start).toHaveBeenCalledOnce())
+    rematch.emit(gameState({ winner: 'p1' }))
+    expect(seams.recorded).toHaveLength(0)
+
+    const restricted = { surface: 'battle', availableActions: [] }
+    const verifyRestricted = () => {
+      expectBattleSurface()
+      expect(read()).toEqual(restricted)
+      expect(() => registered.get('singedterra_action')!.execute({ action: 'fire' })).toThrow(/unavailable/i)
+    }
+    await seams.onLobbyReady!({ mode: 'hotseat', players: [], quickOperation })
+    verifyRestricted()
+    manual.emit(gameState({ winner: 'p1' }))
+    expect(seams.recorded).toHaveLength(1)
+    await seams.onLobbyReady!({
+      mode: 'hotseat', players: [], quickOperation,
+      publicSeedChallenge: { version: 'ST1', tag: 'CW', operationId: 'crosswind-range', seed: 42, origin: 'imported-public-challenge' },
+    })
+    verifyRestricted()
+    await seams.onLobbyReady!({ mode: 'network', players: [], playerNames: [], roomId: 'private-room', playerId: 'p1', quickOperation })
+    verifyRestricted()
+    seams.verifiedControllers.push(fakeVerifiedController(state))
+    seams.clients.push(fakeClient(state))
+    seams.verifiedDeployment = {
+      status: 'active', descriptor: verifiedDescriptor, transcript: [],
+      deadline: { remainingMs: 120_000, warning: 'five-minutes', acceptsInput: true, canComplete: true },
+    }
+    await seams.onLobbyReady!({ ...verifiedConfig(), quickOperation })
+    verifyRestricted()
   })
 
   it('projects Quick Duel operation identity only from the explicitly local launch config', async () => {
