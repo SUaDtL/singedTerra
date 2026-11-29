@@ -16,25 +16,6 @@ export {hash,fileHash} from '../../scripts/lib/provenance-hash.mjs';
 
 export const delay = ms => new Promise(done => setTimeout(done, ms));
 
-// Keep the deadline on the host, including time spent waiting for a busy renderer.
-export async function withinJourneyDeadline(timeoutMs, description, operation) {
-  const lifetime = new AbortController();
-  let timer;
-  const deadline = new Promise((_, reject) => {
-    timer = setTimeout(() => reject(new Error('Timed out waiting for ' + description)), timeoutMs);
-  });
-  try { return await Promise.race([operation(lifetime.signal), deadline]); }
-  finally { lifetime.abort(); clearTimeout(timer); }
-}
-
-export async function pollJourneyCondition(read, signal) {
-  for (;;) {
-    signal.throwIfAborted();
-    if (await read()) return;
-    signal.throwIfAborted();
-    await delay(50);
-  }
-}
 
 export function runTool(tool, args, options = {}) {
   return execFileSync(tool, args, { timeout: 120_000, maxBuffer: 32 * 1024 * 1024, ...options });

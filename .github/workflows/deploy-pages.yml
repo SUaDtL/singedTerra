@@ -252,8 +252,6 @@ jobs:
         run: node scripts/ci/prepareLastStandEvidence.mjs
       - name: Prepare Last Stand browser sandbox
         if: matrix.suite == 'campaigns' || matrix.suite == 'tier'
-        env:
-          LAST_STAND_QUALIFICATION_PROFILE: linux-functional
         run: node scripts/ci/prepareLastStandBrowser.mjs
       - name: Run the selected browser suite against the exact candidate
         shell: bash

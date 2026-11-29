@@ -161,6 +161,12 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [ ] Qualify Playwright 1.65.1 on Linux Last Stand journeys  (from github:SUaDtL/singedTerra#563:playwright-linux-qualification)
+  - Work origin: github:SUaDtL/singedTerra#563:playwright-linux-qualification
+  - Desc: Reproduce the Chromium 159 WebGL, canvas resize, focus and screenshot failures from PR 563 CI run 46211667331. Retain the existing sandbox, screenshot, 44 CSS pixel target and gameplay checks. Requalify on the real packaged Unity player before updating the Playwright 1.64.1 pin.
+  - Work type: fix
+  - Work ID: WORK-7A8E0829A5B8132E26DCBF409250C426
+  - Work operation ID: pr563-preserve-linux-qualification-followup
 - [x] Qualify the grouped dependency update and its release pins  (from github:SUaDtL/singedTerra#563:dependency-compatibility)  (done 2026-11-28)
   - Work origin: github:SUaDtL/singedTerra#563:dependency-compatibility
   - Desc: Keep the reviewed ST1 manifest, source integrity, notices, client and Edge dependencies, and protected backend CLI bindings aligned with PR 563 so its build and journeys pass.

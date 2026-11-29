@@ -1,6 +1,6 @@
 import {lastStandJourneyTimeBudget} from './lastStandProcessSupervisor.mjs';
 import {lastStandDeploymentControl} from './lastStandJourneyActions.mjs';
-import {SAVE_KEY,pollJourneyCondition,withinJourneyDeadline} from './lastStandJourneyHost.mjs';
+import {SAVE_KEY} from './lastStandJourneyHost.mjs';
 import {validateModelObservation} from './lastStandRuntimeObservation.mjs';
 import {validateBackgroundCheckpoint,isWaveResultFor,validateWaveTerminal,assertWaveStillHidden,validateBackgroundWaveTerminal} from './lastStandWaveGuards.mjs';
 import assert from 'node:assert/strict';
@@ -121,22 +121,13 @@ export async function checkJourneyAudioReturn({energy,report,cues,load,states,en
 }
 
 export async function focusJourneyDocument({native,page,report,check,host=process.platform,ensureForeground=ensureOwnedNativeForeground},label) {
-  const readFocus=()=>page.evaluate(()=>!document.hidden && document.hasFocus());
-  if(host!=='linux'){
-    await page.bringToFront();
-    if(host==='win32')await ensureForeground({native,page,report,kind:label,role:'original-precondition'});
+  if(host==='linux' && await page.evaluate('!document.hidden && document.hasFocus()')){
+    check(true,`${label}: document focus and visibility`);return;
   }
-  const confirmed=await withinJourneyDeadline(10_000,'document focus and visibility',async signal=>{
-    if(host==='linux'){
-      if(await readFocus())return true;
-      signal.throwIfAborted();
-      await page.bringToFront();
-    }
-    await pollJourneyCondition(readFocus,signal);
-    signal.throwIfAborted();
-    return readFocus();
-  });
-  check(confirmed,`${label}: ${host==='win32'?'native':'document'} focus and visibility`);
+  await page.bringToFront();
+  if(host==='win32')await ensureForeground({native,page,report,kind:label,role:'original-precondition'});
+  await page.waitForFunction('!document.hidden && document.hasFocus()',null,{timeout:10_000});
+  check(await page.evaluate('!document.hidden && document.hasFocus()'),`${label}: ${host==='win32'?'native':'document'} focus and visibility`);
 }
 
 export async function runJourneyAway({native,page,observation,check,mark,noReplay,report,output,trace,motion,

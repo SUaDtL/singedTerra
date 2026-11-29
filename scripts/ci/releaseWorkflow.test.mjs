@@ -30,7 +30,6 @@ function assertLastStandCandidateSetup(workflow) {
   assert.match(compiler[0], /\/usr\/bin\/mono \/usr\/lib\/mono\/4\.5\/mcs\.exe --version/);
   const evidence = setup('run: node scripts/ci/prepareLastStandEvidence.mjs');
   const sandbox = setup('run: node scripts/ci/prepareLastStandBrowser.mjs');
-  assert.match(sandbox[0], /env:\n          LAST_STAND_QUALIFICATION_PROFILE: linux-functional\n/);
   assert.ok(evidence.index < sandbox.index, 'Evidence must exist before the sandbox probe');
   assert.doesNotMatch(candidate, /CHROME_DEVEL_SANDBOX|--no-sandbox|apparmor_restrict_unprivileged_userns/);
 }
@@ -108,16 +107,9 @@ test('Pages candidate runs the maintained Last Stand journey with Linux prerequi
 });
 
 test('Pages rejects missing, incompatible or optional Last Stand candidate setup', () => {
-  const suiteStart = pages.indexOf('      - name: Run the selected browser suite');
-  const setup = pages.slice(0, suiteStart), suite = pages.slice(suiteStart);
-  const profile = 'LAST_STAND_QUALIFICATION_PROFILE: linux-functional';
-  for (const invalid of ['LAST_STAND_QUALIFICATION_PROFILE: windows-player', 'OMITTED_PROFILE: linux-functional']) {
-    for (const changed of [setup.replace(profile, invalid) + suite, setup + suite.replace(profile, invalid)]) {
-      assert.notEqual(changed, pages, 'Mutate the sandbox and journey profiles independently');
-      assert.throws(() => assertLastStandCandidateSetup(changed));
-    }
-  }
   for (const [from, to] of [
+    ['LAST_STAND_QUALIFICATION_PROFILE: linux-functional', 'LAST_STAND_QUALIFICATION_PROFILE: windows-player'],
+    ['LAST_STAND_QUALIFICATION_PROFILE: linux-functional', 'OMITTED_PROFILE: linux-functional'],
     ['--no-install-recommends mono-mcs', '--no-install-recommends'],
     ['/usr/bin/mono --version', 'echo runtime skipped'],
     ['/usr/bin/mono /usr/lib/mono/4.5/mcs.exe --version', 'echo compiler skipped'],
