@@ -173,7 +173,8 @@ for deployment, run:
 node scripts/ci/reviewedConfigDiff.mjs preview
 ```
 
-Use a clean checkout without project `.env` files or `supabase/config.json`.
+Use a clean checkout with `supabase/config.toml` as its sole configuration file.
+The release check rejects `supabase/config.json`, `supabase/config.jsonc`, and project `.env` files.
 The release owner pins the CLI workdir to this checkout and removes inherited
 `SUPABASE_*` overrides except the access token and database password. The
 project reference is passed explicitly to every mutation.

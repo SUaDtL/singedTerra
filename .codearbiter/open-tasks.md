@@ -161,6 +161,12 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [x] Qualify the grouped dependency update and its release pins  (from github:SUaDtL/singedTerra#563:dependency-compatibility)  (done 2026-11-28)
+  - Work origin: github:SUaDtL/singedTerra#563:dependency-compatibility
+  - Desc: Keep the reviewed ST1 manifest, source integrity, notices, client and Edge dependencies, and protected backend CLI bindings aligned with PR 563 so its build and journeys pass.
+  - Work type: fix
+  - Work ID: WORK-8DD48C713E70E7B835091232EE907144
+  - Work operation ID: work-1a33273a4eb756a1551dc85eb3271a6eaa7280f6
 - [x] Keep runtime polling journals within the acquisition deadline  (from github:SUaDtL/singedTerra/actions/runs/43290726426/jobs/131436285882/observer-journal)  (done 2026-11-12)
   - Work origin: github:SUaDtL/singedTerra/actions/runs/43290726426/jobs/131436285882/observer-journal
   - Desc: Run 43290726426 job 131436285882 retained a coherent pair within 4578.7ms of page time but hit its wall deadline while full 54.7MB report snapshots ran inside polling. Reproduce snapshot latency through the actual check writer, retain every clock check in the durable journal, defer successful full snapshots until acquisition outcome, and preserve immediate failure snapshots and both eight-second deadlines.
