@@ -4,7 +4,8 @@ import {readFileSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
-export const hash=bytes=>createHash('sha256').update(bytes).digest('hex');
+const sha256 = () => createHash('sha256');
+export const hash=bytes=>sha256().update(bytes).digest('hex');
 export const fileHash=path=>hash(readFileSync(path));
 
 export function hashFiles(request){
@@ -15,13 +16,25 @@ export function hashFiles(request){
   return {files:request.paths.map(path=>({path,sha256:fileHash(path)}))};
 }
 
-if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
-  try{
-    if(process.argv.length!==3||process.argv[2]!=='--hash-files')throw new Error('Unsupported checksum operation');
+async function runChecksum(mode) {
+  if (mode === '--hash-stdin') {
+    const digest = sha256();
+    for await (const chunk of process.stdin) digest.update(chunk);
+    return digest.digest('hex');
+  }
+  if (mode === '--hash-files') {
     const chunks=[];let size=0;
     for await(const chunk of process.stdin){size+=chunk.length;if(size>128*1024)throw new Error('Checksum request exceeds bound');chunks.push(chunk);}
     const request=JSON.parse(new TextDecoder('utf-8',{fatal:true}).decode(Buffer.concat(chunks)));
-    process.stdout.write(JSON.stringify(hashFiles(request)));
+    return JSON.stringify(hashFiles(request));
+  }
+  throw new Error('Unsupported checksum operation');
+}
+
+if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
+  try{
+    if (process.argv.length !== 3) throw new Error('Expected one checksum operation');
+    process.stdout.write(await runChecksum(process.argv[2]));
   }catch{
     // No partial hashes, source contents or caller-supplied input on failure.
     process.stderr.write('Provenance checksum request failed.\n');process.exitCode=1;

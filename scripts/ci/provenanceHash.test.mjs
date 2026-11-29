@@ -19,6 +19,22 @@ test('shared provenance hashing preserves standard byte and file vectors',()=>{
   }finally{rmSync(temporary,{recursive:true,force:true});}
 });
 
+test('raw checksum CLI hashes exactly the bytes on stdin', () => {
+  const helper = fileURLToPath(new URL('../lib/provenance-hash.mjs', import.meta.url));
+  const input = Buffer.from([0xef, 0xbb, 0xbf, 0xff, 0x00, 0x0d, 0x0a, 0x0d]);
+  for (const bytes of [Buffer.alloc(0), input, Buffer.alloc(256 * 1024, 0x90)]) {
+    const run = spawnSync(process.execPath, [helper, '--hash-stdin'], {input: bytes, encoding: 'utf8', timeout: 5000});
+    assert.equal(run.status, 0, run.stderr);
+    assert.equal(run.stdout, hash(bytes));
+    assert.equal(run.stderr, '');
+  }
+  for (const args of [['--hash-stdin', 'extra'], ['--unknown']]) {
+    const invalid = spawnSync(process.execPath, [helper, ...args], {input, encoding: 'utf8', timeout: 5000});
+    assert.equal(invalid.status, 1);
+    assert.equal(invalid.stdout, '');
+  }
+});
+
 test('checksum CLI treats paths as data and returns no partial results on refusal',()=>{
   const temporary=mkdtempSync(join(tmpdir(),'st-provenance-cli-'));
   const helper=fileURLToPath(new URL('../lib/provenance-hash.mjs',import.meta.url));

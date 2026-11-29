@@ -24,6 +24,14 @@ public static class CombatBalanceChecks
     public static void Run(string name)
     {
         switch(name){
+        case "profile-digests":
+            const string mixed = "\uFEFFcaf\u00E9\r\n\U0001F680\r\0x\n";
+            Check(CombatBalanceMeasurements.Hash("") == "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "Empty profile");
+            Check(CombatBalanceMeasurements.Hash(mixed) == "1ce0e46ccd9e0b30e923f51e111254bbd5f80a6e219a53ea161a944844430189", "Raw UTF-8 with BOM, Unicode, NUL and mixed line endings");
+            Check(CombatBalanceMeasurements.Hash(mixed.Replace("\r\n", "\n").Replace('\r', '\n')) == "90d51226ca670ea0a87bcf2f6e4a7adb59e2ab543262af42208fdd28bc15abf7", "Caller-normalized UTF-8");
+            Check(CombatBalanceMeasurements.Hash("\uD800") == "83d544ccc223c057d2bf80d3f2a32982c32c3c0db8e2674820da5064783fb097", "UTF-8 replacement for an unpaired surrogate");
+            Check(CombatBalanceMeasurements.Hash(new string('x', 131072)) == "15601535eca4a38b7e31ad6494861121cb9f84ccf55d4beb6a707d4f7a87813d", "Profile larger than a pipe buffer");
+            break;
         case "conservation":
             CombatBalanceMeasurements.ValidateIncome(100,60,30,10,40,20,40);
             Reject(()=>CombatBalanceMeasurements.ValidateIncome(100,60,30,10,41,20,40),"Reject one free Salvage");

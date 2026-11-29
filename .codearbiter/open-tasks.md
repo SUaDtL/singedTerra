@@ -193,7 +193,7 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
   - Work operation ID: work-fd71c89c83e2c3770b65717723ed78373175bef2
   - Spec ID: ST-LS-BUILDCRAFT-SPEC
   - Plan ID: ST-LS-BUILDCRAFT-PLAN
-- [ ] Migrate the pre-existing CombatBalanceMeasurements .NET SHA-256 helper and existing evidence callers to approved Node provenance with scoped parity proof.  (from review:auth-crypto-final-staged-review-20261111#triage-1)
+- [x] Migrate the pre-existing CombatBalanceMeasurements .NET SHA-256 helper and existing evidence callers to approved Node provenance with scoped parity proof.  (from review:auth-crypto-final-staged-review-20261111#triage-1)  (done 2026-11-28)
   - Work origin: review:auth-crypto-final-staged-review-20261111#triage-1
   - Desc: Follow up CombatBalanceMeasurements.cs:145-146, whose pre-existing System.Security.Cryptography SHA-256 implementation lies outside POLICY-CRYPTO's Node-specific provenance approval. Inventory and migrate only the old helper and existing evidence-tool callers through the approved Node helper, preserving exact raw/LF-normalized provenance semantics and retaining scoped before/after parity evidence. New Skills callers have been removed in the current remediation; do not broaden that sprint, change gameplay, alter security policy, or invent an ADR. Source: auth-crypto-final-staged-review-20261111.md [NEEDS-TRIAGE].
   - Work type: unknown

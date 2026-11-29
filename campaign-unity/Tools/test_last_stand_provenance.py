@@ -1,7 +1,9 @@
 """Approved provenance boundary, exact byte preservation and fail-closed replies."""
 import ast
 import json
+import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -16,6 +18,30 @@ OWNERS = ("last_stand_skills/generate_review_profiles.py",
 
 
 class ApprovedProvenanceTests(unittest.TestCase):
+    def test_checksum_process_does_not_inherit_node_startup_options(self):
+        import last_stand_provenance as provenance
+        with mock.patch.dict(os.environ, {"NODE_OPTIONS": "--invalid-measurement-option"}):
+            self.assertEqual(provenance.hash_bytes([b"abc"]), [
+                "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"])
+        with tempfile.TemporaryDirectory(dir=".") as folder:
+            relative = os.path.relpath(folder)
+            decoy = Path(folder) / ("node.exe" if os.name == "nt" else "node")
+            decoy.write_bytes(b"inert test file")
+            decoy.chmod(0o755)
+            with mock.patch.dict(os.environ, {"PATH": relative}), self.assertRaises(FileNotFoundError):
+                provenance.hash_bytes([b"abc"])
+
+    def test_measurement_tool_inventory_binds_the_node_runtime_and_provenance_sources(self):
+        import last_stand_provenance as provenance
+        with tempfile.TemporaryDirectory() as folder:
+            tool = Path(folder) / "measurement tool"
+            tool.write_bytes(b"abc")
+            paths = [tool, Path(shutil.which("node")), TOOLS / "last_stand_provenance.py",
+                     TOOLS.parents[1] / "scripts/lib/provenance-hash.mjs"]
+            expected = {str(path): digest for path, digest in provenance.hash_files(paths).items()}
+            self.assertEqual(provenance.measurement_tool_hashes(tool), expected)
+            self.assertEqual(expected[str(tool.resolve())], "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+
     def test_skills_tools_use_the_approved_provenance_boundary(self):
         for name in OWNERS:
             tree = ast.parse((TOOLS / name).read_text(encoding="utf-8-sig"))
@@ -55,7 +81,7 @@ class ApprovedProvenanceTests(unittest.TestCase):
             self.assertEqual(len(set(result.values())), 1)
             self.assertEqual(run.call_count, 2)
             for call in run.call_args_list:
-                self.assertEqual(call.args[0], ["node", str(provenance.NODE_HELPER), "--hash-files"])
+                self.assertEqual(call.args[0], [str(Path(shutil.which("node")).resolve()), str(provenance.NODE_HELPER), "--hash-files"])
                 self.assertLessEqual(len(json.loads(call.kwargs["input"])["paths"]), 256)
 
     def test_malformed_partial_or_substituted_replies_are_rejected(self):
