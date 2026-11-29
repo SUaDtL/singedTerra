@@ -305,6 +305,7 @@ function assertLastStandSandbox(source) {
   assert.ok(setup,'Last Stand must prove its pinned browser sandbox before expensive UI work');
   assert.match(setup,/if: matrix\.suite == 'campaigns' \|\| matrix\.suite == 'tier'/);
   assert.match(setup,/run: node scripts\/ci\/prepareLastStandBrowser\.mjs/);
+  assert.match(setup,/env:\n          LAST_STAND_QUALIFICATION_PROFILE: linux-functional\n/);
   assert.doesNotMatch(setup,/continue-on-error|\|\|\s*(true|:)/);
   const prepare=browser.indexOf('name: Prepare Last Stand browser sandbox');
   const initialize=browser.indexOf('run: node scripts/ci/prepareLastStandEvidence.mjs');
@@ -316,7 +317,7 @@ function assertLastStandSandbox(source) {
 test('product CI proves its pinned browser sandbox before expensive UI checks', () => {
   assertLastStandSandbox(ci);
   for(const removed of ['Prepare Last Stand browser sandbox','run: node scripts/ci/prepareLastStandBrowser.mjs',
-    'run: node scripts/ci/prepareLastStandEvidence.mjs'])
+    'run: node scripts/ci/prepareLastStandEvidence.mjs','LAST_STAND_QUALIFICATION_PROFILE: linux-functional'])
     assert.throws(()=>assertLastStandSandbox(ci.replaceAll(removed,'')),{code:'ERR_ASSERTION'},removed);
 });
 test('Last Stand has one maintained shared journey and both entrypoints', () => {
@@ -394,6 +395,17 @@ test('native Chrome enforces deny-external proxy before startup', () => {
   assert.ok(args.includes('--proxy-server=http://127.0.0.1:9'));
   assert.ok(args.includes('--proxy-bypass-list=127.0.0.1;localhost;[::1]'));
   assert.ok(!args.some(value=>/disable-web-security|no-sandbox|ignore-certificate-errors/.test(value)));
+});
+test('only Linux functional qualification selects the software OpenGL ES driver', () => {
+  const rendererArgs = (platform, profile) => {
+    const env = { LAST_STAND_QUALIFICATION_PROFILE: profile };
+    const driver = journey.createLastStandNativeDriver({ process: { platform, env } });
+    return driver.nativeChromeArgs('owned-test-profile').filter(arg => /swiftshader|--use-(gl|angle)=/.test(arg));
+  };
+  assert.deepEqual(rendererArgs('linux', 'linux-functional'), ['--use-gl=angle', '--use-angle=swiftshader']);
+  assert.deepEqual(rendererArgs('linux', undefined), []);
+  assert.deepEqual(rendererArgs('win32', 'linux-functional'), []);
+  assert.deepEqual(rendererArgs('win32', 'windows-player'), []);
 });
 test('rejects escaped evidence parent before writing', () => {
   const root=resolve('campaign-unity/Evidence/last-stand-playable-loop/t06');

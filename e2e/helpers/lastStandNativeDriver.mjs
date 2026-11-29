@@ -24,10 +24,13 @@ async function implementation_closeLastStandOwnedBrowsers() {
 
 function implementation_nativeChromeArgs(profile, mode='native') {
   assert.ok(['native','shop-headless'].includes(mode),'Only the explicit Shop headless option is admitted');
+  // These GPU-less runners render the real Unity scene with Chromium's software OpenGL ES driver.
+  const renderer = process.platform === 'linux' && process.env?.LAST_STAND_QUALIFICATION_PROFILE === 'linux-functional'
+    ? ['--use-gl=angle', '--use-angle=swiftshader'] : [];
   return [`--user-data-dir=${profile}`, '--remote-debugging-address=127.0.0.1',
     '--remote-debugging-port=0', '--no-first-run', '--no-default-browser-check',
     '--proxy-server=http://127.0.0.1:9', '--proxy-bypass-list=127.0.0.1;localhost;[::1]',
-    '--window-size=1616,988', ...(process.platform==='win32' && mode==='native'?[]:['--headless=new']), 'about:blank'];
+    '--window-size=1616,988', ...(process.platform==='win32' && mode==='native'?[]:['--headless=new']), ...renderer, 'about:blank'];
 }
 
 const snapshotFailures=new WeakSet();
