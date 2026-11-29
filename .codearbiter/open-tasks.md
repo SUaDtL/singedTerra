@@ -161,6 +161,12 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [x] Retain an independent Ubuntu package mirror for browser CI  (from https://github.com/SUaDtL/singedTerra/actions/runs/46240458757/job/141275999726)  (done 2026-11-29)
+  - Work origin: https://github.com/SUaDtL/singedTerra/actions/runs/46240458757/job/141275999726
+  - Desc: When the primary Ubuntu package servers stall, GitHub browser and Pages runners must still reach a distinct official HTTPS mirror with APT verification enabled.
+  - Work type: fix
+  - Work ID: WORK-B2624DE332CB610A2E3B86CEE73F72E9
+  - Work operation ID: work-38abdb24bf7d2e1fc14b47aa04ada0f6d65664f1
 - [x] Qualify the replacement dependency group and release pins  (from github:SUaDtL/singedTerra#567:replacement-dependencies)  (done 2026-11-28)
   - Work origin: github:SUaDtL/singedTerra#567:replacement-dependencies
   - Desc: Qualify the twelve eligible updates from Dependabot PR 567, retain independently verified package notices and release bindings, and keep the recorded Chromium 159 qualification open.

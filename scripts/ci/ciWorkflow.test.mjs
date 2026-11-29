@@ -61,14 +61,33 @@ test('every CI and Pages browser installer prepares the official Ubuntu archive'
   }
 });
 
-test('Ubuntu mirror repair preserves priorities, unrelated feeds and line endings',()=>{
+test('Ubuntu mirror repair keeps a distinct HTTPS fallback and preserves runner priorities and line endings',()=>{
   for(const protocol of ['http','https'])for(const slash of ['','/'])for(const newline of ['\n','\r\n']) {
-    const original=[`https://example.test/ubuntu priority:3`,`${protocol}://azure.archive.ubuntu.com/ubuntu${slash} priority:1`,
-      'https://archive.ubuntu.com/ubuntu/ priority:2','# retained runner metadata',''].join(newline);
-    const expected=original.replace(`${protocol}://azure.archive.ubuntu.com/ubuntu${slash}`,
-      `https://archive.ubuntu.com/ubuntu${slash}`);
+    const secondary='\thttps://archive.ubuntu.com/ubuntu/\tpriority:2';
+    const primary=`${protocol}://azure.archive.ubuntu.com/ubuntu${slash} priority:1`;
+    const unrelated=['https://security.ubuntu.com/ubuntu/\tpriority:3','# retained runner metadata',''];
+    const original=[secondary,primary,...unrelated].join(newline);
+    const expected=[secondary.replace('://archive.', '://azure.archive.'),
+      `https://archive.ubuntu.com/ubuntu${slash} priority:1`,...unrelated].join(newline);
     assert.equal(preferUbuntuArchive(original),expected);
+    const previouslyPrepared=original.replace(primary,`https://archive.ubuntu.com/ubuntu${slash} priority:1`);
+    assert.equal(preferUbuntuArchive(previouslyPrepared),expected,'Recover the fallback on a previously prepared runner');
     assert.equal(preferUbuntuArchive(expected),expected,'Preparation is idempotent');
+  }
+});
+
+test('Ubuntu mirror repair handles the stock runner without a cloud priority-one entry',()=>{
+  for(const newline of ['\n','\r\n']) {
+    const archive='\thttps://archive.ubuntu.com/ubuntu/\tpriority:2';
+    const security='https://security.ubuntu.com/ubuntu/\tpriority:3';
+    const header='# runner metadata';
+    const stock=[header,security,archive].join(newline);
+    const expected=[header,security,archive.replace('priority:2','priority:1'),
+      archive.replace('://archive.', '://azure.archive.')].join(newline);
+    assert.equal(preferUbuntuArchive(stock),expected);
+    assert.equal(preferUbuntuArchive(expected),expected);
+    const other='https://other.example.test/ubuntu/\tpriority:1'+newline+stock;
+    assert.equal(preferUbuntuArchive(other),other,'Keep the primary mirror of another runner');
   }
 });
 
@@ -77,6 +96,8 @@ test('Ubuntu mirror repair refuses unknown layouts and does not rewrite lookalik
     'http://azure.archive.ubuntu.com/ubuntu-unrelated\n','x'.repeat(4097)])assert.throws(()=>preferUbuntuArchive(source));
   const unchanged='https://archive.ubuntu.com/ubuntu\n# http://azure.archive.ubuntu.com/ubuntu\nhttps://example.test/?mirror=http://azure.archive.ubuntu.com/ubuntu\n';
   assert.equal(preferUbuntuArchive(unchanged),unchanged);
+  const aws='http://us-east-2.ec2.archive.ubuntu.com/ubuntu/\tpriority:1\nhttps://archive.ubuntu.com/ubuntu/\tpriority:2\nhttps://security.ubuntu.com/ubuntu/\tpriority:3\n';
+  assert.equal(preferUbuntuArchive(aws),aws);
 });
 
 test('Ubuntu mirror file preparation changes only its admitted regular file',()=>{
@@ -89,6 +110,10 @@ test('Ubuntu mirror file preparation changes only its admitted regular file',()=
     writeFileSync(path,'unrecognized runner layout');
     assert.throws(()=>prepareUbuntuMirror(path));
     assert.equal(readFileSync(path,'utf8'),'unrecognized runner layout','Refusal must not overwrite the original');
+    const atLimit='https://archive.ubuntu.com/ubuntu priority:1\nhttps://archive.ubuntu.com/ubuntu priority:2\n#'.padEnd(4096,'x');
+    writeFileSync(path,atLimit);
+    assert.throws(()=>prepareUbuntuMirror(path),/size/);
+    assert.equal(readFileSync(path,'utf8'),atLimit);
     assert.throws(()=>prepareUbuntuMirror(directory));
   } finally {unlinkSync(path);rmdirSync(directory);}
 });
