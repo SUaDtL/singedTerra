@@ -16,7 +16,7 @@
   "dependencies": {
     "@singedterra/shared": "*",
     "@supabase/supabase-js": "2.119.2",
-    "lucide": "1.80.0",
+    "lucide": "1.81.0",
     "pixi.js": "8.23.0",
     "preact": "11.2.0"
   },
