@@ -161,6 +161,14 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [x] Bind the Shop replay readers to the selected release helpers  (from https://github.com/SUaDtL/singedTerra/actions/runs/46278563506/job/141395450643)  (done 2026-11-29)
+  - Work origin: https://github.com/SUaDtL/singedTerra/actions/runs/46278563506/job/141395450643
+  - Desc: The portable Shop replay guard failed because its three readers omitted the release reference and source verifier. Require the same complete helper set as the report producer.
+  - Work type: fix
+  - Work ID: WORK-F3EC454BEA57DA2ECB27960567277002
+  - Work operation ID: game-webmcp-shop-readers-20261129
+  - Spec ID: SPEC-GAME-WEBMCP
+  - Plan ID: PLAN-GAME-WEBMCP
 - [x] Agent testing through WebMCP  (from feature-spec#SPEC-GAME-WEBMCP)  (done 2026-11-29)
   - Work origin: feature-spec#SPEC-GAME-WEBMCP
   - Desc: Discover the game and exercise its local player controls through browser-native tools.

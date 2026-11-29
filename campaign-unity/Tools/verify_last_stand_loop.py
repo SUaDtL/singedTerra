@@ -437,6 +437,8 @@ def verify_shop_presentation_states(report, directory):
              'e2e/helpers/lastStandProcessOwnership.mjs',
              'e2e/helpers/lastStandProcessSupervisor.mjs',
              'e2e/helpers/lastStandRuntimeAdmission.mjs',
+             'scripts/ci/lastStandReleaseReference.mjs',
+             'scripts/assets/verify-last-stand-source.mjs',
              'e2e/helpers/lastStandRuntimeObservation.mjs',
              'e2e/helpers/lastStandWaveGuards.mjs')
     require(binding['input_files'] == {name: digest(ROOT.parent / name) for name in source_paths}, 'Stale presentation-state driver')
@@ -648,6 +650,8 @@ def verify_shop_vertical(report):
              'e2e/helpers/lastStandProcessOwnership.mjs',
              'e2e/helpers/lastStandProcessSupervisor.mjs',
              'e2e/helpers/lastStandRuntimeAdmission.mjs',
+             'scripts/ci/lastStandReleaseReference.mjs',
+             'scripts/assets/verify-last-stand-source.mjs',
              'e2e/helpers/lastStandRuntimeObservation.mjs',
              'e2e/helpers/lastStandWaveGuards.mjs')
     require(binding.get('input_files') == {name: digest(worktree / name) for name in source_paths},
@@ -1301,6 +1305,8 @@ def verify_shop_recovery(report, require_native=False):
              'e2e/helpers/lastStandProcessOwnership.mjs',
              'e2e/helpers/lastStandProcessSupervisor.mjs',
              'e2e/helpers/lastStandRuntimeAdmission.mjs',
+             'scripts/ci/lastStandReleaseReference.mjs',
+             'scripts/assets/verify-last-stand-source.mjs',
              'e2e/helpers/lastStandRuntimeObservation.mjs',
              'e2e/helpers/lastStandWaveGuards.mjs')
     need(binding.get('input_files') == {name: digest(worktree / name) for name in paths}, 'Recovery source changed')
