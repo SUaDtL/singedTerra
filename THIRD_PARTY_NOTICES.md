@@ -101,22 +101,15 @@ LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
+## jsdom
+
+The client tests use jsdom 31.0.0 under the MIT License. Its bundled CSS and
+Unicode data also carry W3C Software and Document License (2023) and Unicode
+License v3 notices. The published package includes the full notices in
+`LICENSE.txt`. [Upstream license notices](https://github.com/jsdom/jsdom/blob/v31.0.0/LICENSE.txt)
+
 <!-- D-01-RESOLVED-CLOSURE
 [
-  {
-    "path": "node_modules/@asamuzakjp/css-color",
-    "version": "7.1.9",
-    "resolved": "https://registry.npmjs.org/@asamuzakjp/css-color/-/css-color-7.1.9.tgz",
-    "integrity": "sha512-vZ6JQVq8Ivgz6b/IBlAf90wZviXdluY13cQOPO+nJHbmXwGrPl2GcpqUY7a55/8ZVdfONXpCFMpRijOBCHNlcQ==",
-    "license": "MIT"
-  },
-  {
-    "path": "node_modules/@asamuzakjp/dom-selector",
-    "version": "10.0.5",
-    "resolved": "https://registry.npmjs.org/@asamuzakjp/dom-selector/-/dom-selector-10.0.5.tgz",
-    "integrity": "sha512-EgmJ7oEaGQECTn3H3wmnQpEy4hKY66VvM7VQndwPIQob3p877BgbyOUE3EX0LgXQCciF2H8KMdR+RznqjMNOLw==",
-    "license": "MIT"
-  },
   {
     "path": "node_modules/@axe-core/playwright",
     "version": "4.14.0",
@@ -178,55 +171,6 @@ SOFTWARE.
     "version": "1.0.2",
     "resolved": "https://registry.npmjs.org/@bcoe/v8-coverage/-/v8-coverage-1.0.2.tgz",
     "integrity": "sha512-6zABk/ECA/QYSCQ1NGiVwwbQerUCZ+TQbp64Q3AgmfNvurHH0j8TtXa1qbShXA6qqkpAj4V5W8pP6mLe1mcMqA==",
-    "license": "MIT"
-  },
-  {
-    "path": "node_modules/@bramus/specificity",
-    "version": "2.4.2",
-    "resolved": "https://registry.npmjs.org/@bramus/specificity/-/specificity-2.4.2.tgz",
-    "integrity": "sha512-ctxtJ/eA+t+6q2++vj5j7FYX3nRu311q1wfYH3xjlLOsczhlhxAg2FWNUXhpGvAw3BWo1xBcvOV6/YLc2r5FJw==",
-    "license": "MIT"
-  },
-  {
-    "path": "node_modules/@csstools/color-helpers",
-    "version": "6.1.2",
-    "resolved": "https://registry.npmjs.org/@csstools/color-helpers/-/color-helpers-6.1.2.tgz",
-    "integrity": "sha512-grhRy3OKmniaAEKXMjua5z/EODX0MSqBGjunw8+j/3HQjOnahs2AGhvEOIYVUWcU6ScApbhLhVrQTX8XqrMrow==",
-    "license": "MIT-0"
-  },
-  {
-    "path": "node_modules/@csstools/css-calc",
-    "version": "3.4.3",
-    "resolved": "https://registry.npmjs.org/@csstools/css-calc/-/css-calc-3.4.3.tgz",
-    "integrity": "sha512-iex20d8CHVkyvg6B7UKV7uHnI2Bqo9g+EFfT9E0y+GvTvhZ/DwONJ+9aKb1dlqm0ZiGsL5RXjp0fCoJYnkeDjA==",
-    "license": "MIT"
-  },
-  {
-    "path": "node_modules/@csstools/css-color-parser",
-    "version": "4.2.7",
-    "resolved": "https://registry.npmjs.org/@csstools/css-color-parser/-/css-color-parser-4.2.7.tgz",
-    "integrity": "sha512-zgm9yjQz5iJB4VL8RyVwd71TWB8Q89FSxt/NzXoWqPSkEBOVtn9L6vAPtSc9hpKfB0Awo/AL2VKFHjYetBLFHQ==",
-    "license": "MIT"
-  },
-  {
-    "path": "node_modules/@csstools/css-parser-algorithms",
-    "version": "4.0.2",
-    "resolved": "https://registry.npmjs.org/@csstools/css-parser-algorithms/-/css-parser-algorithms-4.0.2.tgz",
-    "integrity": "sha512-40cSKyMvK+tq4qz6Awrlye2WGuOKt3FwPgtGg6KTfbHOWNw+Rk1rzbAtZnZ6IBhsY491HLRnDXwoyBAijmmILA==",
-    "license": "MIT"
-  },
-  {
-    "path": "node_modules/@csstools/css-syntax-patches-for-csstree",
-    "version": "1.1.16",
-    "resolved": "https://registry.npmjs.org/@csstools/css-syntax-patches-for-csstree/-/css-syntax-patches-for-csstree-1.1.16.tgz",
-    "integrity": "sha512-LsDbJPP/B8cPasUJyTA5S99F7C4G93ngW8hUluXz8CFeOaaRnBPtBiIlvgcPYU0HmHNz8CXg+1vwFrIB4F6Dgw==",
-    "license": "MIT-0"
-  },
-  {
-    "path": "node_modules/@csstools/css-tokenizer",
-    "version": "4.0.2",
-    "resolved": "https://registry.npmjs.org/@csstools/css-tokenizer/-/css-tokenizer-4.0.2.tgz",
-    "integrity": "sha512-OoKoR0f76dCY666JlcbhmVTs2drYj1GUXZTYTcbUgJjh9Nv41aFfZ21bPQTERm5+L5cBDo466NltB2lplS5GBw==",
     "license": "MIT"
   },
   {
@@ -1196,10 +1140,17 @@ SOFTWARE.
     "license": "MPL-2.0"
   },
   {
-    "path": "node_modules/bidi-js",
-    "version": "1.1.0",
-    "resolved": "https://registry.npmjs.org/bidi-js/-/bidi-js-1.1.0.tgz",
-    "integrity": "sha512-fX1Onk0tdVPC7obPWB5EbJ1z7NVhLq4m2xZLq2YXBkxzMXIGRpNMU88n0EPgWseKl12J7zXs7qrDxPK4sRs2fg==",
+    "path": "node_modules/bcp-47",
+    "version": "2.1.2",
+    "resolved": "https://registry.npmjs.org/bcp-47/-/bcp-47-2.1.2.tgz",
+    "integrity": "sha512-wsv86UuNFuPnVieKLyECTT+CP1WSAHeoIg5P3xu2kA9Z+7fVPoKt7dxzSeEhtJel0AI+NW3fIW3KtTKQKUCngg==",
+    "license": "MIT"
+  },
+  {
+    "path": "node_modules/bcp-47-match",
+    "version": "2.0.3",
+    "resolved": "https://registry.npmjs.org/bcp-47-match/-/bcp-47-match-2.0.3.tgz",
+    "integrity": "sha512-JtTezzbAibu8G0R9op9zb3vcWZd9JF6M0xOYGPn0fNCd7wOpRB1mU2mH9T8gaBGbAAyIIVgB2G7xG0GP98zMAQ==",
     "license": "MIT"
   },
   {
@@ -1228,13 +1179,6 @@ SOFTWARE.
     "version": "10.0.6",
     "resolved": "https://registry.npmjs.org/concurrently/-/concurrently-10.0.6.tgz",
     "integrity": "sha512-qgICXXFp2/3nAebRLmxcINKEXM1mLK3ij/y31P02VTs/KIkddIeC05n73DxOXsXMB9LFSqNU1/na3lDlOhcbIw==",
-    "license": "MIT"
-  },
-  {
-    "path": "node_modules/css-tree",
-    "version": "3.2.1",
-    "resolved": "https://registry.npmjs.org/css-tree/-/css-tree-3.2.1.tgz",
-    "integrity": "sha512-X7sjQzceUhu1u7Y/ylrRZFU2FS6LRiFVp6rKLPg23y3x3c3DOKAwuXGDp+PAGjh6CSnCjYeAul8pcT8bAl+lSA==",
     "license": "MIT"
   },
   {
@@ -1295,9 +1239,9 @@ SOFTWARE.
   },
   {
     "path": "node_modules/entities",
-    "version": "8.0.0",
-    "resolved": "https://registry.npmjs.org/entities/-/entities-8.0.0.tgz",
-    "integrity": "sha512-zwfzJecQ/Uej6tusMqwAqU/6KL2XaB2VZ2Jg54Je6ahNBGNH6Ek6g3jjNCF0fG9EWQKGZNddNjU5F1ZQn/sBnA==",
+    "version": "9.0.0",
+    "resolved": "https://registry.npmjs.org/entities/-/entities-9.0.0.tgz",
+    "integrity": "sha512-oJFNDJg3kTPwAD1cNn2+WmUq4wFoo09npc3Ydf1D7ED4smRiWrsKnaLxykrTWgyGEcusc87P5dxlAleol9kpkg==",
     "license": "BSD-2-Clause"
   },
   {
@@ -1392,6 +1336,27 @@ SOFTWARE.
     "license": "MIT"
   },
   {
+    "path": "node_modules/is-alphabetical",
+    "version": "2.0.1",
+    "resolved": "https://registry.npmjs.org/is-alphabetical/-/is-alphabetical-2.0.1.tgz",
+    "integrity": "sha512-FWyyY60MeTNyeSRpkM2Iry0G9hpr7/9kD40mD/cGQEuilcZYS4okz8SN2Q6rLCJ8gbCt6fN+rC+6tMGS99LaxQ==",
+    "license": "MIT"
+  },
+  {
+    "path": "node_modules/is-alphanumerical",
+    "version": "2.0.1",
+    "resolved": "https://registry.npmjs.org/is-alphanumerical/-/is-alphanumerical-2.0.1.tgz",
+    "integrity": "sha512-hmbYhX/9MUMF5uh7tOXyK/n0ZvWpad5caBA17GsC6vyuCqaWliRG5K1qS9inmUhEMaOBIW7/whAnSwveW/LtZw==",
+    "license": "MIT"
+  },
+  {
+    "path": "node_modules/is-decimal",
+    "version": "2.0.1",
+    "resolved": "https://registry.npmjs.org/is-decimal/-/is-decimal-2.0.1.tgz",
+    "integrity": "sha512-AAB9hiomQs5DXWcRB1rqsxGUstbRroFOPPVAomNk/3XHR5JyEZChOyTWe2oayKnsSsr/kcGqF+z6yuH6HHpN0A==",
+    "license": "MIT"
+  },
+  {
     "path": "node_modules/is-potential-custom-element-name",
     "version": "1.0.1",
     "resolved": "https://registry.npmjs.org/is-potential-custom-element-name/-/is-potential-custom-element-name-1.0.1.tgz",
@@ -1428,9 +1393,9 @@ SOFTWARE.
   },
   {
     "path": "node_modules/jsdom",
-    "version": "30.1.3",
-    "resolved": "https://registry.npmjs.org/jsdom/-/jsdom-30.1.3.tgz",
-    "integrity": "sha512-hQMUPvRgN7KxsfIytDQji7bimuJeRQa6Qo5+iuiZQk5CafeRxLIA10/cG5YCBFNpD9RO3oqIiN4CO1Y44kxqXg==",
+    "version": "31.0.0",
+    "resolved": "https://registry.npmjs.org/jsdom/-/jsdom-31.0.0.tgz",
+    "integrity": "sha512-xAkhD9z1eyFC5+QUi9K24CaZJgdCQ2GOGLW1GdVDoQvkp/AxEH9TQ0pAplPOlIiV92hfcgnFOADZypbjgbBT6Q==",
     "license": "MIT"
   },
   {
@@ -1553,13 +1518,6 @@ SOFTWARE.
     "license": "MIT"
   },
   {
-    "path": "node_modules/mdn-data",
-    "version": "2.27.1",
-    "resolved": "https://registry.npmjs.org/mdn-data/-/mdn-data-2.27.1.tgz",
-    "integrity": "sha512-9Yubnt3e8A0OKwxYSXyhLymGW4sCufcLG6VdiDdUGVkPhpqLxlvP5vl1983gQjJl3tqbrM731mjaZaP68AgosQ==",
-    "license": "CC0-1.0"
-  },
-  {
     "path": "node_modules/nanoid",
     "version": "3.3.20",
     "resolved": "https://registry.npmjs.org/nanoid/-/nanoid-3.3.20.tgz",
@@ -1582,9 +1540,16 @@ SOFTWARE.
   },
   {
     "path": "node_modules/parse5",
-    "version": "8.0.1",
-    "resolved": "https://registry.npmjs.org/parse5/-/parse5-8.0.1.tgz",
-    "integrity": "sha512-z1e/HMG90obSGeidlli3hj7cbocou0/wa5HacvI3ASx34PecNjNQeaHNo5WIZpWofN9kgkqV1q5YvXe3F0FoPw==",
+    "version": "8.1.1",
+    "resolved": "https://registry.npmjs.org/parse5/-/parse5-8.1.1.tgz",
+    "integrity": "sha512-EcR/6WDcU7b2N3vQSxKALCk9lXGtUMQxXio008OEMBE0kavu/7JLfBEeFPzi43nMqVDSbEn3QCK+BMCc9zO//w==",
+    "license": "MIT"
+  },
+  {
+    "path": "node_modules/parse5-parser-stream",
+    "version": "8.1.1",
+    "resolved": "https://registry.npmjs.org/parse5-parser-stream/-/parse5-parser-stream-8.1.1.tgz",
+    "integrity": "sha512-hMcVbbUJcQmP8rURWUdYrT1flRiBiBVjq/RYGguJpDUgIXSqdYKlE0CxthmdMWoSlBAuL5bUBa73g0pttSy7Hw==",
     "license": "MIT"
   },
   {
@@ -1683,13 +1648,6 @@ SOFTWARE.
     "version": "17.0.2",
     "resolved": "https://registry.npmjs.org/react-is/-/react-is-17.0.2.tgz",
     "integrity": "sha512-w2GsyukL62IJnlaff/nRegPQR94C/XXamvMWmSHRJ4y7Ts/4ocGRmTHvOs8PSE6pB3dWOrD/nueuU5sduBsQ4w==",
-    "license": "MIT"
-  },
-  {
-    "path": "node_modules/require-from-string",
-    "version": "2.0.2",
-    "resolved": "https://registry.npmjs.org/require-from-string/-/require-from-string-2.0.2.tgz",
-    "integrity": "sha512-Xf0nWe6RseziFMu+Ap9biiUbmplq6S9/p+7w7YXP/JBHhrUDDUhwa+vANyubuqfZWTveU//DYVGsDG7RKL/vEw==",
     "license": "MIT"
   },
   {

@@ -361,7 +361,9 @@ describe('P-05 semantic runtime owner', () => {
 
     const layer = host.querySelector<HTMLElement>('[data-battle-console-semantic-mode="standard"]');
     const commander = host.querySelector<HTMLElement>('[data-battle-console-semantic-ink="commander-title"]');
-    expect(Number(layer?.style.transform.match(/scale\((.+)\)/)?.[1])).toBeCloseTo(347 / 295, 12);
+    const expected = document.createElement('div').style;
+    expected.transform = `scale(${347 / 295})`;
+    expect(layer?.style.transform).toBe(expected.transform);
     expect(commander?.style.backgroundImage).toContain('canonical-semantic-atlas-standard.png');
     expect(commander?.style.left).not.toBe('151px');
   });

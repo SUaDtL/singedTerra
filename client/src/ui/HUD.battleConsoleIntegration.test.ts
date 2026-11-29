@@ -9,6 +9,13 @@ import type {
 } from './battleConsole/lifecycle';
 import { HUD } from './HUD';
 
+function cssValue(property: 'top' | 'height' | 'transform' | 'transformOrigin', value: string) {
+  const style = document.createElement('div').style;
+  style[property] = value;
+  expect(style[property]).not.toBe('');
+  return style[property];
+}
+
 function makeLifecycle() {
   let request: BattleConsoleLifecycleEnterRequest | null = null;
   const enter = vi.fn(async (next: BattleConsoleLifecycleEnterRequest) => {
@@ -85,9 +92,9 @@ describe('P-08 live battle-console integration', () => {
       const semantic = surface.querySelector<HTMLElement>('[data-battle-console-host="semantic"]')!;
       const pixi = surface.querySelector<HTMLElement>('[data-battle-console-host="pixi"]')!;
       const fitScale = 1200 / authored.cssWidth;
-      expect(semantic.style.transform).toBe(`scale(${fitScale})`);
+      expect(semantic.style.transform).toBe(cssValue('transform', `scale(${fitScale})`));
       expect(pixi.style.transform).toBe(semantic.style.transform);
-      expect(semantic.style.transformOrigin).toBe('0 0');
+      expect(semantic.style.transformOrigin).toBe(cssValue('transformOrigin', '0 0'));
     } finally {
       await hud.destroy();
     }
@@ -160,9 +167,9 @@ describe('P-08 live battle-console integration', () => {
     }).toEqual({
       position: 'absolute',
       left: '0px',
-      top: '13.9491525423729px',
+      top: cssValue('top', '13.9491525423729px'),
       width: '1200px',
-      height: '183.0508474576271px',
+      height: cssValue('height', '183.0508474576271px'),
       pointerEvents: 'none',
       semanticPointerEvents: 'none',
       pixiPointerEvents: 'none',
@@ -381,9 +388,9 @@ describe('P-08 live battle-console integration', () => {
     expect(root.dataset['battleConsoleMode']).toBe('standard');
     expect(surface?.style.zoom).toBe('');
     expect(surface?.style.left).toBe('0px');
-    expect(surface?.style.top).toBe('13.9491525423729px');
+    expect(surface?.style.top).toBe(cssValue('top', '13.9491525423729px'));
     expect(surface?.style.width).toBe('1200px');
-    expect(surface?.style.height).toBe('183.0508474576271px');
+    expect(surface?.style.height).toBe(cssValue('height', '183.0508474576271px'));
   });
 
   it('routes semantic intents to the existing callbacks without duplicating authority', async () => {
