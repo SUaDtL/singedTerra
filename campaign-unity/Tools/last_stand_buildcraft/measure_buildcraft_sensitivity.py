@@ -1,12 +1,12 @@
 """Bounded cost/damage sensitivity using disposable catalog copies and one earned seed."""
 import argparse
-import hashlib
 import json
 from pathlib import Path
 import tempfile
 import time
 
 from measure_buildcraft_balance import sources, hashes, PROJECT, HERE, TOOLS
+from last_stand_provenance import hash_bytes, hash_files, measurement_tool_hashes
 from last_stand_test_runtime import compile_csharp, run_csharp, CSC, MONO
 
 
@@ -41,9 +41,11 @@ def measure(funding, output):
     bound += [HERE / "BuildcraftSensitivityMeasurements.cs"]
     inputs = bound + [Path(__file__), HERE / "measure_buildcraft_balance.py", TOOLS / "last_stand_source_closure.py", TOOLS / "last_stand_test_runtime.py"]
     before = hashes(inputs)
+    tool_hashes = measurement_tool_hashes(CSC, MONO)
     funding_bytes = funding.read_bytes()
     seed = json.loads(funding_bytes.decode("utf-8-sig"))["seed"]
-    if hashlib.sha256(seed["profileJson"].encode()).hexdigest() != seed["profileSha256"]:
+    profile_digest, funding_digest = hash_bytes([seed["profileJson"].encode("utf-8"), funding_bytes])
+    if profile_digest != seed["profileSha256"]:
         raise ValueError("Earned seed hash mismatch")
     catalog = next(p for p in bound if p.name == "LastStandUpgradeCatalog.cs")
     variants = []
@@ -71,13 +73,13 @@ def measure(funding, output):
                 if row["allocation"]["walletBefore"] != seed["wallet"] or row["earnedScrap"] != row["spentScrap"] + row["remainingScrap"]:
                     raise ValueError("Sensitivity accounting failed")
             variants.append({"costPercent": cost, "damagePercent": damage,
-                             "temporaryCatalogSha256": hashlib.sha256(changed.read_bytes()).hexdigest(), **report})
+                             "temporaryCatalogSha256": hash_files([changed])[changed.resolve()], **report})
             print(f"Measured sensitivity cost={cost}% damage={damage}%", flush=True)
-    if before != hashes(inputs) or funding_bytes != funding.read_bytes():
+    if before != hashes(inputs) or funding_bytes != funding.read_bytes() or tool_hashes != measurement_tool_hashes(CSC, MONO):
         raise RuntimeError("Sensitivity inputs changed")
     output.write_text(json.dumps({"schema": 1, "sourceSha256": before,
-        "toolSha256": {str(p): hashlib.sha256(p.read_bytes()).hexdigest() for p in (CSC, MONO)},
-        "fundingSha256": hashlib.sha256(funding_bytes).hexdigest(), "executionSeconds": time.monotonic() - started,
+        "toolSha256": tool_hashes,
+        "fundingSha256": funding_digest, "executionSeconds": time.monotonic() - started,
         "variants": variants}, indent=2) + "\n", encoding="utf-8")
 
 
