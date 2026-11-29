@@ -1,13 +1,13 @@
 {
   "schemaVersion": 1,
-  "supabaseCliVersion": "3.0.0",
+  "supabaseCliVersion": "3.4.0",
   "config": {
     "path": "supabase/config.toml",
     "sha256": "ce046286310499ace351ef60c4f3987615fe044223bc8261debbb244633a8290"
   },
   "functionShared": {
     "path": "supabase/functions/_shared",
-    "sha256": "d6491013d8368d395bae96bd4b3d70ba41c73661e86083d983d27398f2edbc8d"
+    "sha256": "d60af3fbc45ad184f8a3564241878b1e62e091fee3b1fc8b9410ea1dd13e66f0"
   },
   "verifiedReplayShared": {
     "path": "shared/src",

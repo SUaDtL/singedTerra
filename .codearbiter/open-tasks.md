@@ -161,6 +161,24 @@ Decision forks split to `open-questions.md` (CONFIRM-04 rate-limiting, CONFIRM-0
 
 - [x] maintenance.reconciled.0050 - (Possible-later, from room-browser-enrichment spec 2026-06-22) Surface `interestRate` / `suddenDeathTurn` on the public browse row too, now that `StoredOptions` declares them. Pure read-path addition mirroring the rounds/armsLevel/botCount work. [L/S]  (done 2026-10-29)
 ## In-flight
+- [x] Qualify the replacement dependency group and release pins  (from github:SUaDtL/singedTerra#567:replacement-dependencies)  (done 2026-11-28)
+  - Work origin: github:SUaDtL/singedTerra#567:replacement-dependencies
+  - Desc: Qualify the twelve eligible updates from Dependabot PR 567, retain independently verified package notices and release bindings, and keep the recorded Chromium 159 qualification open.
+  - Work type: fix
+  - Work ID: WORK-5CD8AB5EFA5766155319FA26FB205C08
+  - Work operation ID: pr567-qualify-replacement-20261128
+- [ ] Qualify Playwright 1.65.1 on Linux Last Stand journeys  (from github:SUaDtL/singedTerra#563:playwright-linux-qualification)
+  - Work origin: github:SUaDtL/singedTerra#563:playwright-linux-qualification
+  - Desc: Reproduce the Chromium 159 WebGL, canvas resize, focus and screenshot failures from PR 563 CI run 46211667331. Retain the existing sandbox, screenshot, 44 CSS pixel target and gameplay checks. Requalify on the real packaged Unity player before updating the Playwright 1.64.1 pin.
+  - Work type: fix
+  - Work ID: WORK-7A8E0829A5B8132E26DCBF409250C426
+  - Work operation ID: pr563-preserve-linux-qualification-followup
+- [x] Qualify the grouped dependency update and its release pins  (from github:SUaDtL/singedTerra#563:dependency-compatibility)  (done 2026-11-28)
+  - Work origin: github:SUaDtL/singedTerra#563:dependency-compatibility
+  - Desc: Keep the reviewed ST1 manifest, source integrity, notices, client and Edge dependencies, and protected backend CLI bindings aligned with PR 563 so its build and journeys pass.
+  - Work type: fix
+  - Work ID: WORK-8DD48C713E70E7B835091232EE907144
+  - Work operation ID: work-1a33273a4eb756a1551dc85eb3271a6eaa7280f6
 - [x] Restore client regression coverage with jsdom 31  (from github:SUaDtL/singedTerra#562:jsdom31-css-regressions)  (done 2026-11-28)
   - Work origin: github:SUaDtL/singedTerra#562:jsdom31-css-regressions
   - Desc: Make the eight failed HUD and lobby assertions in PR 562 verify the same layout contracts with the current CSS serialization and cascade.

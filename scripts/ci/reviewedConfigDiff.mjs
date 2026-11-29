@@ -19,7 +19,7 @@ const cliEnvironment=credentials=>Object.fromEntries(Object.entries(process.env)
 export function prepareProposal(proposal,binding) {
   if(!object(binding) || !/^[a-f0-9]{40}$/.test(binding.sourceSha??'') ||
     !/^[a-f0-9]{64}$/.test(binding.manifestSha256??'') || !/^[a-f0-9]{64}$/.test(binding.configSha256??'') ||
-    binding.cliVersion!=='3.0.0' || !validRef(binding.projectRef))fail('Invalid reviewed config binding');
+    binding.cliVersion!=='3.4.0' || !validRef(binding.projectRef))fail('Invalid reviewed config binding');
   if(!object(proposal) || proposal.schema_version!==1 || typeof proposal.config_schema!=='string' || !object(proposal.target) ||
     !object(proposal.scope) || !object(proposal.counts))fail('Invalid config diff schema');
   if(proposal.target.kind!=='linked' || proposal.target.project_ref!==binding.projectRef || proposal.target.branch!==undefined ||
@@ -93,8 +93,11 @@ function context() {
   for(const directory of [root,join(root,'supabase')]) {
     if(readdirSync(directory).some(name=>/^\.env(?:\..+)?$/i.test(name) && name!=='.env.example'))fail('Project environment files must be absent during a reviewed release');
   }
-  try {lstatSync(join(root,'supabase','config.json'));fail('Alternate config.json is not admitted');}
-  catch(error){if(error instanceof SafeReleaseError)throw error;if(error?.code!=='ENOENT')fail('Unable to check alternate config');}
+  for (const name of ['config.json', 'config.jsonc']) {
+    if (lstatSync(join(root, 'supabase', name), { throwIfNoEntry: false })) {
+      fail(`Alternate ${name} is not admitted`);
+    }
+  }
   const release=loadAndValidateManifest(root);
   const cliVersion=release.manifest.supabaseCliVersion;
   const cli=join(root,'node_modules/supabase/dist/supabase.js');

@@ -49,7 +49,10 @@ export function retainedViteConfig(root, plugin) {
       target: 'es2022', write: false, emptyOutDir: false, copyPublicDir: false,
       minify: false, sourcemap: false, reportCompressedSize: false,
       lib: { entry: RETAINED_ENTRY_ID, formats: ['es'], fileName: () => 'cq1.mjs' },
-      rolldownOptions: { output: { codeSplitting: false } },
+      rolldownOptions: {
+        experimental: { attachDebugInfo: 'none' },
+        output: { codeSplitting: false },
+      },
     },
   }
 }

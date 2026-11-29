@@ -15,7 +15,7 @@ are distributed.
 
 ## PixiJS
 
-singedTerra uses PixiJS 8.22.0 as a client-side visual compositor for the
+singedTerra uses PixiJS 8.23.0 as a client-side visual compositor for the
 battle HUD.
 
 MIT License
@@ -59,7 +59,7 @@ asset pipeline and are not included in the browser bundle.
 
 ## Lucide Icons
 
-singedTerra uses selected icons from Lucide 1.68.0.
+singedTerra uses selected icons from Lucide 1.80.0.
 
 ISC License
 
@@ -103,18 +103,18 @@ SOFTWARE.
 
 ## jsdom
 
-The client tests use jsdom 31.0.0 under the MIT License. Its bundled CSS and
+The client tests use jsdom 31.0.1 under the MIT License. Its bundled CSS and
 Unicode data also carry W3C Software and Document License (2023) and Unicode
 License v3 notices. The published package includes the full notices in
-`LICENSE.txt`. [Upstream license notices](https://github.com/jsdom/jsdom/blob/v31.0.0/LICENSE.txt)
+`LICENSE.txt`. [Upstream license notices](https://github.com/jsdom/jsdom/blob/v31.0.1/LICENSE.txt)
 
 <!-- D-01-RESOLVED-CLOSURE
 [
   {
     "path": "node_modules/@axe-core/playwright",
-    "version": "4.14.0",
-    "resolved": "https://registry.npmjs.org/@axe-core/playwright/-/playwright-4.14.0.tgz",
-    "integrity": "sha512-SGUhG5PIHd2eMdpgBF2PyQLOhX+qyDR2PT4cmoS4Qk2ak+jX/rrSvst9l0PGv5WTHolKpUMvVmoHpr4cZgf1RQ==",
+    "version": "4.14.1",
+    "resolved": "https://registry.npmjs.org/@axe-core/playwright/-/playwright-4.14.1.tgz",
+    "integrity": "sha512-cSN1ijrWLnlOof22sPN4RtWGSoPpt7GzOVyOKomyhnPsy1fPNoRdBiJAUziuCRs8KoK50kKufiMUFt7itAuwOg==",
     "license": "MPL-2.0"
   },
   {
@@ -181,10 +181,24 @@ License v3 notices. The published package includes the full notices in
     "license": "MIT"
   },
   {
+    "path": "node_modules/@emnapi/core",
+    "version": "2.0.0-beta.2",
+    "resolved": "https://registry.npmjs.org/@emnapi/core/-/core-2.0.0-beta.2.tgz",
+    "integrity": "sha512-MzCVoWtcg4Pm2B3je5mMvYMvj3MmBKw+fU7vbsJc9/iT8ip6/eYIHo/Dsm/mr+wsHB6SEyJDuxB09Yy6r/8+4A==",
+    "license": "MIT"
+  },
+  {
     "path": "node_modules/@emnapi/runtime",
     "version": "1.11.3",
     "resolved": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-1.11.3.tgz",
     "integrity": "sha512-Xz4Tpyki7XyrpbUK1jR1AhdAdaXyhhY4lZ3neLodmhpuWfy2PAQN5B46sAiU4liOXGLkHypn/qU+jvfWSCYYLA==",
+    "license": "MIT"
+  },
+  {
+    "path": "node_modules/@emnapi/wasi-threads",
+    "version": "2.2.0",
+    "resolved": "https://registry.npmjs.org/@emnapi/wasi-threads/-/wasi-threads-2.2.0.tgz",
+    "integrity": "sha512-JP7OYH38Q7+pyTAe14raZHLQIK7BDKbdwji+Xi3pcd/6QkJYQH3SX4wu6EplGrGJWRepoNzedfm0G3B9Z4e9Rw==",
     "license": "MIT"
   },
   {
@@ -587,6 +601,13 @@ License v3 notices. The published package includes the full notices in
     "license": "MIT"
   },
   {
+    "path": "node_modules/@napi-rs/wasm-runtime",
+    "version": "1.2.6",
+    "resolved": "https://registry.npmjs.org/@napi-rs/wasm-runtime/-/wasm-runtime-1.2.6.tgz",
+    "integrity": "sha512-mRyDmEw9/fCDXCGfL1sbgIw/GUK0PVxRW4YwgPN61F3LQ+fSyoBFarJVzgGyhF6kRzEQZ0FejDqm4WLXSeqQmw==",
+    "license": "MIT"
+  },
+  {
     "path": "node_modules/@noble/ciphers",
     "version": "1.3.0",
     "resolved": "https://registry.npmjs.org/@noble/ciphers/-/ciphers-1.3.0.tgz",
@@ -609,16 +630,9 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/@oxc-project/types",
-    "version": "0.154.0",
-    "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.154.0.tgz",
-    "integrity": "sha512-KYOUGQFlLWR+s4QMV2Q9ko38TZm7EdO87Qm7rvZLqk/webse/cDjtyxKhg/47l0byCbs/k46LT8qc4PKjAikzA==",
-    "license": "MIT"
-  },
-  {
-    "path": "node_modules/@pixi/colord",
-    "version": "2.9.6",
-    "resolved": "https://registry.npmjs.org/@pixi/colord/-/colord-2.9.6.tgz",
-    "integrity": "sha512-nezytU2pw587fQstUu1AsJZDVEynjskwOL+kibwcdxsMBFqPsFFNA7xl0ii/gXuDi6M0xj3mfRJj8pBSc2jCfA==",
+    "version": "0.156.0",
+    "resolved": "https://registry.npmjs.org/@oxc-project/types/-/types-0.156.0.tgz",
+    "integrity": "sha512-1Duyg48TdJNdyhEB8Xn1L36bT9Pv6GUtlKjHxOys8xkaF/rQq3XJE+bAurSK/AgIz5mGFsb77cn9Pb20+WCScw==",
     "license": "MIT"
   },
   {
@@ -630,184 +644,198 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/@rolldown/binding-android-arm-eabi",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.2.14.tgz",
-    "integrity": "sha512-aWR+XKH9+rW7m5fWq/5360J3mHycrx/o6xZM2DQFdJnTMdyP7/WzxPjhtLbVWdKo2y612/4U1bWqb3HQhiF7vg==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm-eabi/-/binding-android-arm-eabi-1.2.19.tgz",
+    "integrity": "sha512-e+Ebe0WT+9tbXmNKPIiC8YrWAHYwug3m6i4p3rZGGulfZri1jtI4HslT+OZnFf/OIHowWF71DTlHwXBP2SiA7A==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-android-arm64",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.2.14.tgz",
-    "integrity": "sha512-QiVxHofl6A8lQU7WAtOUY4QMVZXohxwz7WJJoeh8NBEUyKfIkMRKhYyq8az/1RypNiIXzNTtiS6KwHz0erxYRQ==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-android-arm64/-/binding-android-arm64-1.2.19.tgz",
+    "integrity": "sha512-hOombrTJ+szt2ciEzS7oCA78lMPBgF5UMQWCJIyNfnrI7GLl8HYoFqCnpL2gcPOaXMqryGCU5ExdQKyDDcC+yA==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-darwin-arm64",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.2.14.tgz",
-    "integrity": "sha512-lTQOzHuBIooh3jIr5XINQkjPGEuGy+Dsy0meXDr6Sjty0b99kYgGh4uBC/8mJX1T0kC8d6S0aPP1Y+bHkh6aBw==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-arm64/-/binding-darwin-arm64-1.2.19.tgz",
+    "integrity": "sha512-XoMA2pwCKGTQzUjPgtRwkedH4WmXhdIPKT6l6oOxd1PUbNodGI6DcBekgN7EC//+x3pfBYX/qL1gNmZAqivw5g==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-darwin-x64",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.2.14.tgz",
-    "integrity": "sha512-hyMKEGatjmBYCs/Q4sbIcL/GqpFEqsX3wc+HYVQ/85A4rxc1o7rPm4DUI4GV4k/h0ITddwFSGpqQunI14GXjTA==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-darwin-x64/-/binding-darwin-x64-1.2.19.tgz",
+    "integrity": "sha512-zo8EsSSwMZCY/e+fRnGaX02YGgvJD0yvhNi/9hpGPA2MJ9ZF8dPCw75UGfpI6OpQ/myR/dIYmogRvqiZD0TrXg==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-freebsd-x64",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.2.14.tgz",
-    "integrity": "sha512-u371GbXoVXrEgP20PwzoGNOdAOqAMhzo19JzzY+V4YmmnC+DTOoqdbMu+O+54emM59Mik/UdrtWgcuEDKWRPKA==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-freebsd-x64/-/binding-freebsd-x64-1.2.19.tgz",
+    "integrity": "sha512-O8ISAOfI1nj7AuBPd30FSF47z7f7lzlk5poQVGgiikvQuGEBFYvW8ki+UEnT+YJPnNGjQzn304klt4O9FUE7mA==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-linux-arm-gnueabihf",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.2.14.tgz",
-    "integrity": "sha512-BqwKsdZQf6EqVWr8fv2MrDYzAvOZ7+NYFSJESRGs87fkseEhs0TU9TXgRJTkZoRRkxTizyEg1LKUXfU3/78uqg==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm-gnueabihf/-/binding-linux-arm-gnueabihf-1.2.19.tgz",
+    "integrity": "sha512-/lYCba5NO0yq4S0jGMH8QTBtkvQxoXjoQWzF5BcWp9MjB9jxVRD1GQDNofkVjcOj30DWyhLIN/4Oe60JKzaONw==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-linux-arm64-gnu",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.2.14.tgz",
-    "integrity": "sha512-SD9kY8M009x/7s57Z1dgUVlP5+uYBgKQK0Tkr1WIWngrtUJmRCW1RJFMY7QDla2khXhmg2i5Io7MUjcmZNZ/KQ==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-gnu/-/binding-linux-arm64-gnu-1.2.19.tgz",
+    "integrity": "sha512-pm/apFMBnSbFb3O6nG5pHO1iqHhZrjGDFEjSm+ot9J17XXPvH9L90y5h+jgfHCE+Qdlsvy8qKEcU4VKxgjD+vA==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-linux-arm64-musl",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.2.14.tgz",
-    "integrity": "sha512-BJ2CL19M6uuWesMgnqJzgxoI+N+eV7b0A9O9vLV42y+gitC41fNa8KElau1tHVzuLWX5GzEuxMPhAO0tQXQMkg==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-arm64-musl/-/binding-linux-arm64-musl-1.2.19.tgz",
+    "integrity": "sha512-K1SmQp3FFichn8oqrNIwvFoZ5wcvjC7goBzpaMNvLf9FZc+QB/QvLmnpJZgAAGHiD980tP8FZZnXk2K94rvlxg==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-linux-ppc64-gnu",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.2.14.tgz",
-    "integrity": "sha512-4+Kl8daPV8NDHaD7mfCcc1pRM+Qg7ab8DyMm5FG5WoZgv4h2i3KFN1CybYBNbQqmuYm7ftJLvmMI1eHYJ22S/Q==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-ppc64-gnu/-/binding-linux-ppc64-gnu-1.2.19.tgz",
+    "integrity": "sha512-I0xwD57jP/3A7+5UPZin2w8Y7XHEmEM5zqpYZOcQ45MlNW6tUJUziymV3yRr7rL4vwyfEcRsRksC4a7Kc08p5Q==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-linux-s390x-gnu",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.2.14.tgz",
-    "integrity": "sha512-V/h8ePq1fKDrmtFMz6xcCN3DKvuvMRrwwD1q0PkBeeo4DpK64biaKvqWGVxqCeYKqeRk7gE7/iKPxLCn08O97A==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-s390x-gnu/-/binding-linux-s390x-gnu-1.2.19.tgz",
+    "integrity": "sha512-BrtEHT24SNXj9HiXqy+s/kXiSiQGt6EKCPUlRirAoIioVxKGnbXBUEkbZASAei7iZJB0/Ynm+0JP00Ipx7AnSw==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-linux-x64-gnu",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.14.tgz",
-    "integrity": "sha512-WxalXzgrLVpKC93xfpaJ3gCXUWzeCr+FRCbDVD2mUAy4L6Vo3lNVz0epUEUpxPWJkLNYUwM4OSIikv36OJ9mLg==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-gnu/-/binding-linux-x64-gnu-1.2.19.tgz",
+    "integrity": "sha512-rm75/9DkHKeU2WnA8w4X94WGYgLlDCFCfkQC+4bguVJmC/jvDRv2B+2wLOYhyE0fVuv7//Ckk39OoOufyCu76Q==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-linux-x64-musl",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.2.14.tgz",
-    "integrity": "sha512-3G3tnAmTpdk9jO3GQtyHXqeFD2SlecfTws/Y3M2mmj9nMBwwuLT4kur8sZKeu7ENUHSpVO3cIsm5A52LEWWwlg==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-linux-x64-musl/-/binding-linux-x64-musl-1.2.19.tgz",
+    "integrity": "sha512-irh/4+iYFM4GAzpluDErgjz89bj6NDtqqMAG/6O1LG38Ed3NpyebzCpcVNkFW8uhy+/3/BocUvnXDR33CXWe9A==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-openharmony-arm64",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.2.14.tgz",
-    "integrity": "sha512-qyr5XiNGxm2ytx17vvtcJ9nXn6v1gENETi503bJx3OGwZ1tSonj7BosxbMa/xeAfSl5iS9X6KjEWYXLu6v1L7Q==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-openharmony-arm64/-/binding-openharmony-arm64-1.2.19.tgz",
+    "integrity": "sha512-+KWTWNoPt+CfSq94CiceWu3yPE+QzkaG+phPyz9G60tmZLwfQkcA4AeksafzvJAw4pvg1mcd5a1TkUqVv0s4JA==",
+    "license": "MIT"
+  },
+  {
+    "path": "node_modules/@rolldown/binding-wasm32-wasi",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-wasm32-wasi/-/binding-wasm32-wasi-1.2.19.tgz",
+    "integrity": "sha512-7EH+skOsl5qpWnK0vzamgJFhOv1cwxQpsxm8tI883K9fur5c27p8q87fzEO6BbBPabA2/+s/zR63/pLc137iOg==",
+    "license": "MIT"
+  },
+  {
+    "path": "node_modules/@rolldown/binding-wasm32-wasi/node_modules/@emnapi/runtime",
+    "version": "2.0.0-beta.2",
+    "resolved": "https://registry.npmjs.org/@emnapi/runtime/-/runtime-2.0.0-beta.2.tgz",
+    "integrity": "sha512-JcrSPzPvZuNZvJqPTF9Fw25LbOJ8avzFVlaf2grmH4Cku0oGP47tRgqPZadcfj3YoZMHkFVnCYFbQM8I+i5QEw==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-win32-arm64-msvc",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.2.14.tgz",
-    "integrity": "sha512-oA4o5o0S2yB199YyYXDzKUv1Z56Rc+mgOjwm7Z/vJ9Z8igiDPYvoOuDyo6g7AK/ZaF09nPhDKVnGBcYHO11GXA==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-arm64-msvc/-/binding-win32-arm64-msvc-1.2.19.tgz",
+    "integrity": "sha512-3Q1Yg1Q7tEvBWoZf5rFvG/GKZQPgwfru+p4wBajDfJFBs0SHCpL++dfTjW9gyAKd1T7ZpIYvdaUax7Pa/IhFVQ==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/binding-win32-x64-msvc",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.2.14.tgz",
-    "integrity": "sha512-9mE94bf2GZUaR/fUSXCMpBoWkctu421Mi0ORpm4zqfbkjKep7RxzPFa5etcGs5h+2KApoWBOA/hAJa/7saGgEQ==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/@rolldown/binding-win32-x64-msvc/-/binding-win32-x64-msvc-1.2.19.tgz",
+    "integrity": "sha512-y/sqRRc6d7hECzOFc5n3LSeqctmIp9mMjY1Kq4s14uLPd/LZ4z7i1zrW6fMtp2mPeuQIC4e6ULMcwQzMomqQag==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@rolldown/pluginutils",
-    "version": "1.0.1",
-    "resolved": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.0.1.tgz",
-    "integrity": "sha512-2j9bGt5Jh8hj+vPtgzPtl72j0yRxHAyumoo6TNfAjsLB04UtpSvPbPcDcBMxz7n+9CYB0c1GxQFxYRg2jimqGw==",
+    "version": "1.1.1",
+    "resolved": "https://registry.npmjs.org/@rolldown/pluginutils/-/pluginutils-1.1.1.tgz",
+    "integrity": "sha512-glFIJDvLNDtJhT9qrMFWLPbvS+skxgt4L0K8Ei2YtnhPysAJnsI7nyxSJxKj4ADeKX0OLjC4ntRkwpLOoS3rwA==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/auth-js",
-    "version": "2.119.0",
-    "resolved": "https://registry.npmjs.org/@supabase/auth-js/-/auth-js-2.119.0.tgz",
-    "integrity": "sha512-WI7KqJRxqZjm77PlRO/VfKretL4SG8g8stWfBmpyx9To+fFapZlSbXA8QkduoMvr72rRpIF24ZLrjktBrp+ZFA==",
+    "version": "2.119.2",
+    "resolved": "https://registry.npmjs.org/@supabase/auth-js/-/auth-js-2.119.2.tgz",
+    "integrity": "sha512-zWi7pGT6XIMWG0Ja5Unvsv9ixwgLTq/pnWNzGVwVXlr/onraf3v4VwepCFSlxGrvNyKRmhn7O6e4CHF1TJg73Q==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/cli-darwin-arm64",
-    "version": "3.0.0",
-    "resolved": "https://registry.npmjs.org/@supabase/cli-darwin-arm64/-/cli-darwin-arm64-3.0.0.tgz",
-    "integrity": "sha512-6N/clanDjhKWcPsHBqXcSt7HCZ0bBTjkGGrHgM4834zFu/PBIVBS6u9YJVXxOdQnbwyw/rTwumSYvgwwJgoIug==",
+    "version": "3.4.0",
+    "resolved": "https://registry.npmjs.org/@supabase/cli-darwin-arm64/-/cli-darwin-arm64-3.4.0.tgz",
+    "integrity": "sha512-Ax0yRa29XsteePrCRGpUgyylXqPZF2UBCxjWQhMrkY9kNxpflO6aKIzyslzpiqnKxL/lFsfvDeni2mi8UB4mpQ==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/cli-darwin-x64",
-    "version": "3.0.0",
-    "resolved": "https://registry.npmjs.org/@supabase/cli-darwin-x64/-/cli-darwin-x64-3.0.0.tgz",
-    "integrity": "sha512-e2DKOLIqK82XRp/GSmm0oMXx2CLBSTWJGobro1POPhmn3o+NWRQPI1QvjLFYIeI/9ZfSuo5PUJN4KI9OSjzAng==",
+    "version": "3.4.0",
+    "resolved": "https://registry.npmjs.org/@supabase/cli-darwin-x64/-/cli-darwin-x64-3.4.0.tgz",
+    "integrity": "sha512-iTVVmY0XFUpcT+QsncTss/1F1ez3douPVeUqjpjOZ+oYLrKGYof7P8xIXfmTHDWnOeZG1Ek0oQ+PL27H/zXFYg==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/cli-linux-arm64",
-    "version": "3.0.0",
-    "resolved": "https://registry.npmjs.org/@supabase/cli-linux-arm64/-/cli-linux-arm64-3.0.0.tgz",
-    "integrity": "sha512-sjdzBJGa+zfXSxUczRkqAJpuVgE2PFWXJazYxOnrqYWVPiS9Q0e2m06JdUXwZz/GqxKuLuDQN1OyLFu8DLfQDA==",
+    "version": "3.4.0",
+    "resolved": "https://registry.npmjs.org/@supabase/cli-linux-arm64/-/cli-linux-arm64-3.4.0.tgz",
+    "integrity": "sha512-BTf0udszAghdOQNm23SBVBhXqVl9sjhtInRz0yjo0FA0pHzTXXPFkQsj2FXNadAzcsEtYVCB7115acGz63IWGA==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/cli-linux-arm64-musl",
-    "version": "3.0.0",
-    "resolved": "https://registry.npmjs.org/@supabase/cli-linux-arm64-musl/-/cli-linux-arm64-musl-3.0.0.tgz",
-    "integrity": "sha512-Bxe2bggo4dLW6tvlA6Qmjzth3VPGNEzjEaxYZohalP+q4jynov6OE6ibeLEdBtalykDMRbUXQ9j7r1p10RI/hQ==",
+    "version": "3.4.0",
+    "resolved": "https://registry.npmjs.org/@supabase/cli-linux-arm64-musl/-/cli-linux-arm64-musl-3.4.0.tgz",
+    "integrity": "sha512-VPybaNoLBiUpYdD4bqDtxzCRwsJ0Fx8kDbtugy9eIGwqHJCuX8fDLHSLE+NGcqYTtMiljFrm9ry8cycUJlY9yQ==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/cli-linux-x64",
-    "version": "3.0.0",
-    "resolved": "https://registry.npmjs.org/@supabase/cli-linux-x64/-/cli-linux-x64-3.0.0.tgz",
-    "integrity": "sha512-cR4S5e3nygMaBShbbt6FOiMumtrFJjwdKMXMimC1y7FpxITlwLv36BveaifQZ8aY+v1u+w8oYANU2H72Y4ibWA==",
+    "version": "3.4.0",
+    "resolved": "https://registry.npmjs.org/@supabase/cli-linux-x64/-/cli-linux-x64-3.4.0.tgz",
+    "integrity": "sha512-NFfuyWBEn7Dugfk2nRSA+EwiaXM5YaKJ9OGXagOD/1hxFhh2ottUjXAHJ6ISdTYEJ7PFTrSgkq1RmUEmNX8ZeQ==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/cli-linux-x64-musl",
-    "version": "3.0.0",
-    "resolved": "https://registry.npmjs.org/@supabase/cli-linux-x64-musl/-/cli-linux-x64-musl-3.0.0.tgz",
-    "integrity": "sha512-ANyJ6h2X4HgM8f3PAFLGNH1XzYNho2M4kev/z5Ryq6on3ArI9FA+4KrrUqs1SFGji8E5WGyx/H+CHxmcXf5rTg==",
+    "version": "3.4.0",
+    "resolved": "https://registry.npmjs.org/@supabase/cli-linux-x64-musl/-/cli-linux-x64-musl-3.4.0.tgz",
+    "integrity": "sha512-9jI/4VWiJgzfQpMh8JkLHlQUsJV5nmArDalP9TpgMXtg5mClvkCjT35IBkUYo3ko7nHLSGTiKzfHKmHfDSfVKw==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/cli-windows-arm64",
-    "version": "3.0.0",
-    "resolved": "https://registry.npmjs.org/@supabase/cli-windows-arm64/-/cli-windows-arm64-3.0.0.tgz",
-    "integrity": "sha512-Xox3X7BXpe+/X9XpAgo5/Qrv5qtJaItc3gLlAwJ2d2AcGrBnfh4/b0MvbNbyO7I2Fj1c7yrPmMI4lEicVvIGGw==",
+    "version": "3.4.0",
+    "resolved": "https://registry.npmjs.org/@supabase/cli-windows-arm64/-/cli-windows-arm64-3.4.0.tgz",
+    "integrity": "sha512-+fJ5CrvGcEItTqelc8hsXeMEpaTzmCg/w3weeUwSl0o48BdNe/Bwf/Gprz4hrTNE0fGvQhL7VsCT7X8B4tnyXg==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/cli-windows-x64",
-    "version": "3.0.0",
-    "resolved": "https://registry.npmjs.org/@supabase/cli-windows-x64/-/cli-windows-x64-3.0.0.tgz",
-    "integrity": "sha512-nBfd1Rz8MwstIJXHo5fyIQgjmYgLxDbBIuCmuttYAQwTafc7jUOofIAAUUARkhalHu0kBOEyRuEqe2rfKr/l5w==",
+    "version": "3.4.0",
+    "resolved": "https://registry.npmjs.org/@supabase/cli-windows-x64/-/cli-windows-x64-3.4.0.tgz",
+    "integrity": "sha512-qh0sXt6bbIBaNiFqqKZ4vEAGOCT25JzQlgkx3Ut0w/bomzPBotk8hArxFJr/ozIN8IsklO8pQQ1Xe1A8d+3lVA==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/functions-js",
-    "version": "2.119.0",
-    "resolved": "https://registry.npmjs.org/@supabase/functions-js/-/functions-js-2.119.0.tgz",
-    "integrity": "sha512-0aOdF/Y4lA+62K02nwZClfAthXmFEml0od42q3yy/9t3bBitomAOYEatTFSnxT/5UeeIDNn2DOnXTdAP0sqGNQ==",
+    "version": "2.119.2",
+    "resolved": "https://registry.npmjs.org/@supabase/functions-js/-/functions-js-2.119.2.tgz",
+    "integrity": "sha512-0pmNQRKahGbezgUV2m02l7j4t0Wdl7KMNNMWGCMe76beA7e1IfTPihtNssqWWw1IjqMDi0axoqLiDPzcdbPuGw==",
     "license": "MIT"
   },
   {
@@ -819,30 +847,30 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/@supabase/postgrest-js",
-    "version": "2.119.0",
-    "resolved": "https://registry.npmjs.org/@supabase/postgrest-js/-/postgrest-js-2.119.0.tgz",
-    "integrity": "sha512-qBmcjEFO7Ptyf5qvOXYJa1s4bfA4zsMIFf2i+h2zd6RRTDLwquX8z1mnS9djNOJjbiO1OGFh5Y2Lc2k2pA8TMw==",
+    "version": "2.119.2",
+    "resolved": "https://registry.npmjs.org/@supabase/postgrest-js/-/postgrest-js-2.119.2.tgz",
+    "integrity": "sha512-Q5RIy5wD79jArQSID06JXqS9F+bKLcTr81Yz7hwk2qkMX4fWMru4HLvG3UvoY0FlQzjcjXqVba7+6GeaItq6UQ==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/realtime-js",
-    "version": "2.119.0",
-    "resolved": "https://registry.npmjs.org/@supabase/realtime-js/-/realtime-js-2.119.0.tgz",
-    "integrity": "sha512-fPzxt+SAYweqsZUCSZma2dvN+HT6lVjwWj8BbkVwapW6wNf1odUi+ATYN7svX4Zm9vt0kz0l0VzINAUAA38FEg==",
+    "version": "2.119.2",
+    "resolved": "https://registry.npmjs.org/@supabase/realtime-js/-/realtime-js-2.119.2.tgz",
+    "integrity": "sha512-1xHRbZ8RgKq8Qn50uNJMnBdkuzK35GQTo1hx2+bC3QvCxbzXnFkbmq2ZyT9xSjOCuLBfD5ve3ZKxJcbWefL3ow==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/storage-js",
-    "version": "2.119.0",
-    "resolved": "https://registry.npmjs.org/@supabase/storage-js/-/storage-js-2.119.0.tgz",
-    "integrity": "sha512-htx1dSCnSJVPlx2BNSgLSUDvLMxuGbYa6pUPl5xoCs4as4cIhBVwuxj78zbggCyPHxLnEXjsV/qvlDsVjpodKw==",
+    "version": "2.119.2",
+    "resolved": "https://registry.npmjs.org/@supabase/storage-js/-/storage-js-2.119.2.tgz",
+    "integrity": "sha512-dbzPuYKYc3/HGz+cRXAK45zR5FWMEH6lr2Is13ZOExhOBCM3F0iO96Z9VuhlLA64vPLeSQP24O/jesWg1QY6fw==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@supabase/supabase-js",
-    "version": "2.119.0",
-    "resolved": "https://registry.npmjs.org/@supabase/supabase-js/-/supabase-js-2.119.0.tgz",
-    "integrity": "sha512-MKP49G6bJbPhvsZDegZ/IXS/ITApPgplDCF5+F65KZ5kIArS5Y90WFxwvWYALx2bsxdrSuHvkCiXHYr3dU8+sw==",
+    "version": "2.119.2",
+    "resolved": "https://registry.npmjs.org/@supabase/supabase-js/-/supabase-js-2.119.2.tgz",
+    "integrity": "sha512-4HvF4G2DwdqjmwPBpz9RHnXWfdK0wSkw4yBhxe64CdeF8gdxsTF9WZuHFuNWtQnHllq71ZDyAghr4Q8nC0m/NA==",
     "license": "MIT"
   },
   {
@@ -850,6 +878,13 @@ License v3 notices. The published package includes the full notices in
     "version": "10.4.2",
     "resolved": "https://registry.npmjs.org/@testing-library/dom/-/dom-10.4.2.tgz",
     "integrity": "sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==",
+    "license": "MIT"
+  },
+  {
+    "path": "node_modules/@tybys/wasm-util",
+    "version": "0.10.5",
+    "resolved": "https://registry.npmjs.org/@tybys/wasm-util/-/wasm-util-0.10.5.tgz",
+    "integrity": "sha512-dOGOPxlaNV+G046mZzN+9C0dAcQZeSKcXiVaM0TYy/LM4ttTmgSBDxYfovcYI8Em3+eAbiAYpvWLOv8+ZVRJKA==",
     "license": "MIT"
   },
   {
@@ -889,9 +924,9 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/@types/node",
-    "version": "24.19.2",
-    "resolved": "https://registry.npmjs.org/@types/node/-/node-24.19.2.tgz",
-    "integrity": "sha512-93d49wCWJkCyN87MxLpNN6KXPCwFw7bVUg79mGUV1OS40JGWwVCr8n61DXCSqz7CV6/VfPkb7xec7uP2M+QHWQ==",
+    "version": "24.19.4",
+    "resolved": "https://registry.npmjs.org/@types/node/-/node-24.19.4.tgz",
+    "integrity": "sha512-s04odlR3ksJrLu7QLi+pddkWLD0RmSbcP9KuWn2/ozQKAp/YgwBC/6x9kJj8yAzZnGPfxePm7zm7nysVPCRagw==",
     "license": "MIT"
   },
   {
@@ -1050,37 +1085,37 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/@vitest/coverage-v8",
-    "version": "5.1.0",
-    "resolved": "https://registry.npmjs.org/@vitest/coverage-v8/-/coverage-v8-5.1.0.tgz",
-    "integrity": "sha512-OY9aShBQG5KOIw2zCo9fDoCHI9RHliNHJ//nM7m6jGg41Hyke9JOGWmeMlK74xYErsxMoK8mIB3gAeEyFVA7LA==",
+    "version": "5.1.2",
+    "resolved": "https://registry.npmjs.org/@vitest/coverage-v8/-/coverage-v8-5.1.2.tgz",
+    "integrity": "sha512-VG0JLv0T4kr1fR6QAfe8PTou+Frc4t0u4j+oKgDH3djJpFawzBfGyX14/z56NXoCTNem3OEphzCJhc4DkE62xQ==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@vitest/istanbul-lib-coverage",
-    "version": "2.1.0",
-    "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-coverage/-/istanbul-lib-coverage-2.1.0.tgz",
-    "integrity": "sha512-WOjuS+xcjSIy7ruYBQ+9BUcV7XZQ0FyVcbWbWxW9TRx/kLGx5SQaeFRIFDJxjNplb6YsT7SpKo2zuXXUo91OIQ==",
+    "version": "2.1.1",
+    "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-coverage/-/istanbul-lib-coverage-2.1.1.tgz",
+    "integrity": "sha512-pF9nMHHuyQzyEXdkWX3d4wElEKjymfL5TEoofegJn/jK2WjmTLOcJKfJ7/YwYGYdbZf8Ebrt4VDUoBPiTuO9zg==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@vitest/istanbul-lib-report",
-    "version": "2.1.0",
-    "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-report/-/istanbul-lib-report-2.1.0.tgz",
-    "integrity": "sha512-+ZFta25nWtGCOBG9/IET8w1RO5Oawsd6H8Uf6AJ9EA/StFuKVtKAEJEJ6uRt84OH+T4YkI0ASmIHAhRA+0KVxw==",
+    "version": "2.1.1",
+    "resolved": "https://registry.npmjs.org/@vitest/istanbul-lib-report/-/istanbul-lib-report-2.1.1.tgz",
+    "integrity": "sha512-Qba+8OpQQAbWrmq3u1olh6jqE/vyW4OYJe6TLrrTBpXhjJhbY7Os69wyVvMQmNA64KJhGd5nQ/c7l4io8tPCHQ==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@vitest/mocker",
-    "version": "5.1.0",
-    "resolved": "https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.0.tgz",
-    "integrity": "sha512-5umB9/jlWcqVS6fsrFmv5Gdnpu6wAUio/lEOwAmvB7v+lFo/IW2B9FhAD0p19GCULTgMzLCdUmuCDCnAzWgppQ==",
+    "version": "5.1.2",
+    "resolved": "https://registry.npmjs.org/@vitest/mocker/-/mocker-5.1.2.tgz",
+    "integrity": "sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==",
     "license": "MIT"
   },
   {
     "path": "node_modules/@vitest/spy",
-    "version": "5.1.0",
-    "resolved": "https://registry.npmjs.org/@vitest/spy/-/spy-5.1.0.tgz",
-    "integrity": "sha512-2DPO5OMHWKrBngC+fCmTQqemNF0gidRhp3lxbBmRhW+M1XJrfgPpqNqWVevXtn2f2ufD5ZaR1B6B641aAlcX5A==",
+    "version": "5.1.2",
+    "resolved": "https://registry.npmjs.org/@vitest/spy/-/spy-5.1.2.tgz",
+    "integrity": "sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==",
     "license": "MIT"
   },
   {
@@ -1127,16 +1162,16 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/ast-v8-to-istanbul",
-    "version": "1.0.7",
-    "resolved": "https://registry.npmjs.org/ast-v8-to-istanbul/-/ast-v8-to-istanbul-1.0.7.tgz",
-    "integrity": "sha512-kFL68AG6ajd8fg248zwM9GQrUWEp79gsmjum34OEXjs4yHuUMZfYKwOLW9GMmB4oNvVrj+EAGxsP7ye2UR9UlA==",
+    "version": "1.0.8",
+    "resolved": "https://registry.npmjs.org/ast-v8-to-istanbul/-/ast-v8-to-istanbul-1.0.8.tgz",
+    "integrity": "sha512-lPdpagk13ANXV+HClJEpCZM7kUsl5XcvgqKzZhaj6Ve1ZFICcY2sGhAN1n1vT0tML6EclT7bfVgTxqL57Gkpow==",
     "license": "MIT"
   },
   {
     "path": "node_modules/axe-core",
-    "version": "4.14.0",
-    "resolved": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.0.tgz",
-    "integrity": "sha512-9WTZxEjsZ7b13TH8JPmbV2z8CHbl80/2hm3XPEG4JgNdQLK81IBRXmSxHfMAOkSqQeRxT/0dwNDz2GOm3zzpcQ==",
+    "version": "4.14.1",
+    "resolved": "https://registry.npmjs.org/axe-core/-/axe-core-4.14.1.tgz",
+    "integrity": "sha512-FHfa+lmNjQZfJz1q8wKqIDwC6DExcHt/pkjNQb09a3NPjCKg2rhu5qb2S4r76ASyFNNtuFooJpZe37OgudVGtQ==",
     "license": "MPL-2.0"
   },
   {
@@ -1175,10 +1210,17 @@ License v3 notices. The published package includes the full notices in
     "license": "ISC"
   },
   {
+    "path": "node_modules/colord",
+    "version": "2.14.1",
+    "resolved": "https://registry.npmjs.org/colord/-/colord-2.14.1.tgz",
+    "integrity": "sha512-oAnRdUZtIoONz9y5JZEM/Ogg4m/eYIvpCvzFZIFOPfraLqVYTmevf61yeIhcLq/9EXztGOwF4O36pCu143BqGw==",
+    "license": "MIT"
+  },
+  {
     "path": "node_modules/concurrently",
-    "version": "10.0.6",
-    "resolved": "https://registry.npmjs.org/concurrently/-/concurrently-10.0.6.tgz",
-    "integrity": "sha512-qgICXXFp2/3nAebRLmxcINKEXM1mLK3ij/y31P02VTs/KIkddIeC05n73DxOXsXMB9LFSqNU1/na3lDlOhcbIw==",
+    "version": "10.0.7",
+    "resolved": "https://registry.npmjs.org/concurrently/-/concurrently-10.0.7.tgz",
+    "integrity": "sha512-zMCeLhawVIj3SLbpg0/BWCdJl1wcBSpcHKbNrhaM01P3xAlEWcH30Lea2q+F4uGZ7YM0scDK0dgpWyn1uCJj6w==",
     "license": "MIT"
   },
   {
@@ -1393,9 +1435,9 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/jsdom",
-    "version": "31.0.0",
-    "resolved": "https://registry.npmjs.org/jsdom/-/jsdom-31.0.0.tgz",
-    "integrity": "sha512-xAkhD9z1eyFC5+QUi9K24CaZJgdCQ2GOGLW1GdVDoQvkp/AxEH9TQ0pAplPOlIiV92hfcgnFOADZypbjgbBT6Q==",
+    "version": "31.0.1",
+    "resolved": "https://registry.npmjs.org/jsdom/-/jsdom-31.0.1.tgz",
+    "integrity": "sha512-CbhJL8ZQg3eKswxSZth4QO9tW0jPIhmR0vtSXQSbKSfWbwIT6hoRc17wdHIVTQ43KI0mdV5iTJr3281IDgVZ5g==",
     "license": "MIT"
   },
   {
@@ -1491,9 +1533,9 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/lucide",
-    "version": "1.68.0",
-    "resolved": "https://registry.npmjs.org/lucide/-/lucide-1.68.0.tgz",
-    "integrity": "sha512-rs3/CGsK3g8pex8lsN5QDxUsEe3awxhMLsxqeK441WBmOlyF9X1sYIdGxTNV0ubpGu6rYSuj0pxuf189ziUKvw==",
+    "version": "1.80.0",
+    "resolved": "https://registry.npmjs.org/lucide/-/lucide-1.80.0.tgz",
+    "integrity": "sha512-3tsjW2GIkBNMYHlpnOUA4bP5jAh20iRHksM92tSsCzu24BktkK103HJfOqPybqJtDgYnY5NEf6LEyBiq0N+KjA==",
     "license": "ISC"
   },
   {
@@ -1575,9 +1617,9 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/pixi.js",
-    "version": "8.22.0",
-    "resolved": "https://registry.npmjs.org/pixi.js/-/pixi.js-8.22.0.tgz",
-    "integrity": "sha512-QbTANHMZ751MIjLiLSUSM8a7LNMWwMIf0KbRCqlW+SPS9hNLfSVS+cl1O2SEp9g1K/wyLzj/OJHv+1TUfiPr/w==",
+    "version": "8.23.0",
+    "resolved": "https://registry.npmjs.org/pixi.js/-/pixi.js-8.23.0.tgz",
+    "integrity": "sha512-RkWSwo+mAR0d7MKnJ20IjKkWGPdFh1C0adBRYYLa+SGdxTfbrr6RnQyZZRwjBaG/bDAIQqgBcTBbiNsN6iKFVQ==",
     "license": "MIT"
   },
   {
@@ -1603,16 +1645,16 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/postcss",
-    "version": "8.5.31",
-    "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.31.tgz",
-    "integrity": "sha512-YUbWYCgErwnMAVkjUnYa+KlMBzGpHwiIt/DE7f0G33AuX2LH9UcTk6KgWxd3zRU+pN3u/C+Xl3EnMLM4Hea7Sg==",
+    "version": "8.5.33",
+    "resolved": "https://registry.npmjs.org/postcss/-/postcss-8.5.33.tgz",
+    "integrity": "sha512-RVHEU9/Pp1Fnjr/MpAJsZoADukCKhfIi15OunEYiGktIkYLkPVvC1sioWolGDS7XByMTx9m/IGbro0Js13zhnQ==",
     "license": "MIT"
   },
   {
     "path": "node_modules/preact",
-    "version": "11.1.1",
-    "resolved": "https://registry.npmjs.org/preact/-/preact-11.1.1.tgz",
-    "integrity": "sha512-vpFVfai437pbuLri7XVeslCPfrEZX6Z1S2gV+MOFrA/kji+NKUXvH7y01EnVjA1guLigfkVp77Sqipd4SIllCg==",
+    "version": "11.2.0",
+    "resolved": "https://registry.npmjs.org/preact/-/preact-11.2.0.tgz",
+    "integrity": "sha512-/HfHI/7N84e6GrWBJ3J280z3mLaRJiDcSvj/A+y/4AbLnND/1UlGHe1sR6oYuTGwId0nP7dqDU9OnLxMPZ7xBg==",
     "license": "MIT"
   },
   {
@@ -1652,9 +1694,9 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/rolldown",
-    "version": "1.2.14",
-    "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.2.14.tgz",
-    "integrity": "sha512-eTBTTqMR6uHKLgcUqpJP8ntzDI6V4LYA8negAMBEI7gkgVvOdrx6VsvS2Ym+83KhOPdLCHWJu0w7UQFJZhHKNw==",
+    "version": "1.2.19",
+    "resolved": "https://registry.npmjs.org/rolldown/-/rolldown-1.2.19.tgz",
+    "integrity": "sha512-QIiV1J9d0pzN4jeeTH4sjPy0AZ6cAy2cG0ExeoE1+U8Rvj+hR3gYkokx0YbeUNGlZqiQJJ2utcETe0oKXwzsuA==",
     "license": "MIT"
   },
   {
@@ -1722,9 +1764,9 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/supabase",
-    "version": "3.0.0",
-    "resolved": "https://registry.npmjs.org/supabase/-/supabase-3.0.0.tgz",
-    "integrity": "sha512-FB+V+RzXYTmCzbchaN3CUdxLPpcKzJd4RSOc/dAE6cAtI7TZE8J5OLJYXjJae9C/fbi2xxzZJLL/Y2N1zbzf9A==",
+    "version": "3.4.0",
+    "resolved": "https://registry.npmjs.org/supabase/-/supabase-3.4.0.tgz",
+    "integrity": "sha512-XxbScAjxaIouchNyrcCMQsxqqT/oteGACWNhngMFy//4idJw1vaBDm4bjyYqFBZGA19xjPkLWWdBebrrP8+IqA==",
     "license": "MIT"
   },
   {
@@ -1841,16 +1883,16 @@ License v3 notices. The published package includes the full notices in
   },
   {
     "path": "node_modules/vite",
-    "version": "8.3.5",
-    "resolved": "https://registry.npmjs.org/vite/-/vite-8.3.5.tgz",
-    "integrity": "sha512-z1YpjieJ9g0ebTmQpLBv/oq9E3F9EIlOe+7LahW8SrE3LTiG3udBRUXQOlYXP9b+IC2q2phHeVxj9xGlw34OEQ==",
+    "version": "8.3.8",
+    "resolved": "https://registry.npmjs.org/vite/-/vite-8.3.8.tgz",
+    "integrity": "sha512-LzOn3h9rG/0vhLdXrV4yJ4QFA9eEoqCl+Yx+kGJd7aB9w6nfNgVHKSYwLPZUHrz4ZGa+t+kXjV9itvcHDLQouA==",
     "license": "MIT"
   },
   {
     "path": "node_modules/vitest",
-    "version": "5.1.0",
-    "resolved": "https://registry.npmjs.org/vitest/-/vitest-5.1.0.tgz",
-    "integrity": "sha512-MzmNFnrwa8v8lF1bLxw3UJ4EREwVOVb75VqJZmUDRjJ6EluK/x9th7qTbaeDk41WxE1GxWqmTXcdsfobfH5sOA==",
+    "version": "5.1.2",
+    "resolved": "https://registry.npmjs.org/vitest/-/vitest-5.1.2.tgz",
+    "integrity": "sha512-VIa2wXV208WraXUbzH+dQUrGcFpPuaiRA8HlhXS8R6/sy9cynw6OMqGj8fmAlH1hot7huTCtWUE14+FdXU3eLw==",
     "license": "MIT"
   },
   {
