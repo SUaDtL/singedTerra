@@ -60,7 +60,7 @@
     "concurrently": "10.0.7",
     "pixelmatch": "8.0.0",
     "sharp": "0.35.5",
-    "supabase": "3.4.0",
+    "supabase": "3.5.0",
     "tsx": "4.23.15",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   }
