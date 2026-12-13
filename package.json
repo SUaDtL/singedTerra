@@ -54,13 +54,13 @@
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.1",
-    "@playwright/test": "1.64.1",
+    "@playwright/test": "1.65.2",
     "@types/node": "24.19.4",
     "@typescript/native": "npm:typescript@7.0.2",
-    "concurrently": "10.0.7",
+    "concurrently": "10.1.0",
     "pixelmatch": "8.0.0",
-    "sharp": "0.35.5",
-    "supabase": "3.4.0",
+    "sharp": "0.35.6",
+    "supabase": "3.5.0",
     "tsx": "4.23.15",
     "typescript": "npm:@typescript/typescript6@6.0.2"
   }
